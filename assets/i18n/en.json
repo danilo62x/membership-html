@@ -1,0 +1,516 @@
+{
+  "brand": "Members",
+  "common": {
+    "search": "Search",
+    "noResults": "No results found.",
+    "previous": "Previous",
+    "next": "Next",
+    "showing": "Showing {{from}}–{{to}} of {{total}}",
+    "viewAll": "View all",
+    "save": "Save",
+    "cancel": "Cancel",
+    "create": "Create",
+    "edit": "Edit",
+    "clear": "Clear",
+    "export": "Export",
+    "theme": "Theme"
+  },
+  "nav": {
+    "plans": "Plans",
+    "content": "Content",
+    "about": "About",
+    "contact": "Contact",
+    "login": "Sign in",
+    "subscribe": "Subscribe",
+    "dashboard": "Dashboard"
+  },
+  "footer": {
+    "tagline": "The subscription platform that brings you closer to your community.",
+    "legal": "Members is a demo template. No real charges are made.",
+    "rights": "All rights reserved.",
+    "privacy": "Privacy",
+    "docs": "Documentation",
+    "help": "Help"
+  },
+  "appNav": {
+    "overview": "Overview",
+    "revenue": "Revenue",
+    "content": "Content",
+    "preferences": "Preferences",
+    "dashboard": "Dashboard",
+    "subscribers": "Subscribers",
+    "plans": "Plans",
+    "invoices": "Invoices",
+    "reports": "Reports",
+    "contentAdmin": "Content",
+    "settings": "Settings",
+    "collapse": "Collapse menu",
+    "logout": "Sign out",
+    "searchPlaceholder": "Search subscribers, invoices…",
+    "notifications": "Notifications",
+    "upsellTitle": "Recurring revenue",
+    "upsellDesc": "Track MRR and churn",
+    "viewReports": "View reports"
+  },
+  "notifications": {
+    "newSubscriber": "{{name}} subscribed to a plan",
+    "paymentFailed": "Payment failed {{name}}",
+    "trialEnding": "{{name}}'s trial ends soon"
+  },
+  "cookie": {
+    "title": "We use cookies",
+    "desc": "To improve your experience. See our",
+    "policy": "privacy policy",
+    "accept": "Accept",
+    "decline": "Decline"
+  },
+  "auth": {
+    "loginTitle": "Welcome back",
+    "loginSubtitle": "Access the subscription management dashboard",
+    "registerTitle": "Create your account",
+    "registerSubtitle": "Start managing your membership",
+    "email": "Email",
+    "password": "Password",
+    "name": "Name",
+    "namePlaceholder": "Your full name",
+    "remember": "Remember me",
+    "forgot": "Forgot password?",
+    "loginCta": "Sign in",
+    "registerCta": "Create account",
+    "loggingIn": "Signing in…",
+    "loginError": "Enter email and password.",
+    "loginSuccess": "Signed in successfully!",
+    "registerSuccess": "Account created successfully!",
+    "noAccount": "Don't have an account?",
+    "hasAccount": "Already have an account?",
+    "demoTitle": "Demo account",
+    "demoHint": "Any email and password work."
+  },
+  "home": {
+    "hero": {
+      "badge": "7 days free on any plan",
+      "title": "Your community, exclusive content and recurring revenue in one place",
+      "subtitle": "Launch your subscription, manage members and track MRR and churn with a platform built for creators and businesses.",
+      "ctaPrimary": "Subscribe now",
+      "ctaSecondary": "View plans"
+    },
+    "stats": {
+      "members": "Active members",
+      "contents": "Published content",
+      "rating": "Average rating",
+      "retention": "Monthly retention"
+    },
+    "benefits": {
+      "title": "Everything for your membership to grow",
+      "subtitle": "Features designed to retain subscribers and grow LTV.",
+      "items": {
+        "library": { "title": "Content library", "desc": "Articles, lessons and downloads organized by plan." },
+        "recurring": { "title": "Recurring billing", "desc": "Monthly or annual, with automatic retries." },
+        "exclusive": { "title": "Exclusive access", "desc": "Gate premium content by subscription tier." },
+        "community": { "title": "Community", "desc": "A private space for members to connect." },
+        "cancel": { "title": "Cancel anytime", "desc": "No lock-in. Full transparency." },
+        "updates": { "title": "Always fresh", "desc": "New content every week for your members." }
+      }
+    },
+    "plans": {
+      "title": "Plans for every stage",
+      "subtitle": "Pick the right tier and change it whenever you need.",
+      "compare": "Compare all features"
+    },
+    "social": {
+      "title": "Members recommend us",
+      "t1": { "quote": "I moved my community over and churn dropped by half.", "author": "Renata M.", "role": "Content creator" },
+      "t2": { "quote": "The MRR dashboard gave me total clarity on revenue.", "author": "Paulo C.", "role": "Founder" },
+      "t3": { "quote": "Gating exclusive content by plan became effortless.", "author": "Júlia A.", "role": "Educator" }
+    },
+    "faq": {
+      "title": "Frequently asked questions",
+      "q1": { "q": "Can I change plans later?", "a": "Yes, upgrade or downgrade anytime. The amount is prorated." },
+      "q2": { "q": "How does the trial work?", "a": "You get 7 days free on any plan. Cancel before it ends with no charge." },
+      "q3": { "q": "Which payment methods are accepted?", "a": "Credit card, Pix and bank slip, with automatic renewal when applicable." },
+      "q4": { "q": "Is content gated by plan?", "a": "Yes. Each piece of content defines the minimum plan required to access it." }
+    },
+    "cta": {
+      "title": "Ready to get started?",
+      "subtitle": "Create your subscription in minutes and start delivering recurring value.",
+      "button": "Subscribe now"
+    }
+  },
+  "plans": {
+    "pageTitle": "Plans",
+    "heading": "Choose the right plan",
+    "subheading": "Transparent pricing. Cancel anytime.",
+    "monthly": "Monthly",
+    "annual": "Annual",
+    "save": "2 months free",
+    "perMonth": "/mo",
+    "mostPopular": "Most popular",
+    "choose": "Choose plan",
+    "current": "Current plan",
+    "billedMonthly": "Billed monthly",
+    "billedAnnually": "Billed {{total}} per year",
+    "comparison": "Feature comparison",
+    "feature": "Feature",
+    "tiers": {
+      "basico": "Basic",
+      "pro": "Pro",
+      "premium": "Premium"
+    },
+    "cycles": {
+      "monthly": "Monthly",
+      "annual": "Annual"
+    },
+    "tagline": {
+      "basico": "To get started",
+      "pro": "To grow",
+      "premium": "To scale"
+    },
+    "benefits": {
+      "contentLibrary": "Full content library",
+      "community": "Community access",
+      "monthlyNewsletter": "Monthly newsletter",
+      "mobileAccess": "Mobile app access",
+      "everythingBasico": "Everything in Basic",
+      "liveLessons": "Live lessons",
+      "downloads": "Exclusive downloads",
+      "prioritySupport": "Priority support",
+      "certificates": "Certificates",
+      "everythingPro": "Everything in Pro",
+      "oneOnOne": "1:1 mentoring",
+      "exclusiveEvents": "Exclusive events",
+      "earlyAccess": "Early access",
+      "accountManager": "Account manager",
+      "apiAccess": "API access"
+    }
+  },
+  "content": {
+    "pageTitle": "Content",
+    "heading": "Exclusive content for members",
+    "subheading": "A taste of what awaits. Subscribe to unlock everything.",
+    "kinds": {
+      "article": "Article",
+      "lesson": "Lesson",
+      "download": "Download"
+    },
+    "kindsPlural": {
+      "all": "All",
+      "article": "Articles",
+      "lesson": "Lessons",
+      "download": "Downloads"
+    },
+    "unlocked": "Unlocked",
+    "requiresPlan": "Requires {{plan}} plan",
+    "unlockTitle": "Unlock everything",
+    "unlockDesc": "Subscribe to a plan and get full access to the library.",
+    "unlockCta": "View plans"
+  },
+  "subscribe": {
+    "pageTitle": "Subscribe",
+    "heading": "Subscribe in a few steps",
+    "subheading": "Choose a plan, fill in your details and you're done.",
+    "steps": {
+      "plan": "Plan",
+      "details": "Details",
+      "payment": "Payment",
+      "welcome": "Welcome"
+    },
+    "continue": "Continue",
+    "back": "Back",
+    "confirm": "Confirm and pay {{amount}}",
+    "fields": {
+      "name": "Full name",
+      "namePlaceholder": "Your name",
+      "email": "Email",
+      "document": "Tax ID",
+      "cardName": "Name on card",
+      "cardNumber": "Card number",
+      "expiry": "Expiry",
+      "cvc": "CVC"
+    },
+    "errors": {
+      "name": "Enter your name.",
+      "email": "Enter your email.",
+      "emailInvalid": "Invalid email.",
+      "document": "Enter your tax ID."
+    },
+    "pixHint": "Scan the QR code to pay via Pix (demo).",
+    "boletoHint": "A bank slip would be generated here (demo).",
+    "successToast": "Subscription confirmed!",
+    "welcomeTitle": "Welcome to members!",
+    "welcomeDesc": "Your {{plan}} subscription is active. Enjoy the exclusive content.",
+    "summary": {
+      "plan": "Plan",
+      "cycle": "Cycle",
+      "total": "Total"
+    },
+    "exploreContent": "Explore content",
+    "backHome": "Back home"
+  },
+  "about": {
+    "pageTitle": "About",
+    "heading": "Built for creators",
+    "subheading": "We help people and businesses live off recurring revenue.",
+    "story": "We started as a small community and grew once we realized there was no simple platform to manage subscriptions, members and content in one place. Today, thousands of creators trust Members to build lasting relationships with their subscribers.",
+    "values": {
+      "quality": { "title": "Quality first", "desc": "Flawless content and experience for your members." },
+      "community": { "title": "Community", "desc": "We believe in the power of people coming together." },
+      "consistency": { "title": "Consistency", "desc": "Recurring revenue built on regular delivery." }
+    },
+    "teamTitle": "The people behind it",
+    "team": {
+      "ceo": { "name": "Helena Dias", "role": "CEO & Co-founder" },
+      "cpo": { "name": "Marcelo Rocha", "role": "Product" },
+      "editor": { "name": "Bianca Nunes", "role": "Content" }
+    },
+    "cta": "Start your subscription"
+  },
+  "contact": {
+    "pageTitle": "Contact",
+    "heading": "Get in touch",
+    "subheading": "Ask about plans, content or partnerships.",
+    "channels": {
+      "email": "Email",
+      "chat": "Live chat",
+      "help": "Help center"
+    },
+    "fields": {
+      "name": "Name",
+      "namePlaceholder": "Your name",
+      "email": "Email",
+      "message": "Message",
+      "messagePlaceholder": "How can we help?"
+    },
+    "errors": {
+      "name": "Enter your name.",
+      "email": "Enter your email.",
+      "emailInvalid": "Invalid email.",
+      "message": "Write a message.",
+      "messageShort": "Message too short."
+    },
+    "send": "Send message",
+    "success": "Message sent! We'll reply soon."
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "subtitle": "An overview of your subscriptions and revenue.",
+    "vsLastMonth": "vs. last month",
+    "kpis": {
+      "mrr": "MRR",
+      "activeSubscribers": "Active subscribers",
+      "churn": "Churn",
+      "newThisMonth": "New this month",
+      "trialsHint": "{{count}} in trial",
+      "churnHint": "Cancellation rate",
+      "arrHint": "ARR of {{arr}}"
+    },
+    "mrrChart": { "title": "MRR over period", "subtitle": "Monthly recurring revenue (12 months)" },
+    "revenueByPlan": { "title": "Revenue by plan", "subtitle": "Active MRR distribution" },
+    "churnChart": { "title": "Churn", "subtitle": "Cancellations per month" },
+    "recent": { "title": "Recent subscribers" },
+    "upcoming": { "title": "Upcoming charges" }
+  },
+  "subscribers": {
+    "title": "Subscribers",
+    "subtitle": "Manage members, status and lifecycle.",
+    "searchPlaceholder": "Search by name or email",
+    "statusChanged": "Status changed to {{status}}.",
+    "columns": {
+      "subscriber": "Subscriber",
+      "plan": "Plan",
+      "status": "Status",
+      "nextCharge": "Next charge",
+      "ltv": "LTV"
+    },
+    "statuses": {
+      "ativo": "Active",
+      "trial": "Trial",
+      "cancelado": "Cancelled",
+      "inadimplente": "Past due"
+    },
+    "filters": {
+      "allPlans": "All plans",
+      "allStatuses": "All statuses"
+    },
+    "emptyTitle": "No subscribers",
+    "emptyDesc": "Adjust the filters to see results.",
+    "detail": {
+      "title": "Subscriber profile",
+      "subscription": "Subscription",
+      "plan": "Plan",
+      "mrr": "MRR",
+      "started": "Started",
+      "nextCharge": "Next charge",
+      "ltv": "LTV",
+      "invoices": "Invoices",
+      "noInvoices": "No invoices yet."
+    },
+    "actions": {
+      "activate": "Activate",
+      "cancel": "Cancel"
+    }
+  },
+  "plansAdmin": {
+    "title": "Plans",
+    "subtitle": "{{count}} active plans",
+    "active": "Active",
+    "archived": "Archived",
+    "annual": "{{price}} on the annual plan",
+    "archive": "Archive",
+    "activate": "Activate",
+    "archivedToast": "Plan archived.",
+    "activatedToast": "Plan activated.",
+    "savedToast": "Plan saved.",
+    "editTitle": "Edit {{name}}",
+    "fields": {
+      "name": "Plan name",
+      "priceMonthly": "Monthly price",
+      "priceAnnual": "Annual price"
+    },
+    "errors": {
+      "name": "Enter a name.",
+      "price": "Enter a valid price."
+    }
+  },
+  "invoices": {
+    "title": "Invoices",
+    "subtitle": "Charges, payments and retries.",
+    "searchPlaceholder": "Search by number or subscriber",
+    "retry": "Retry",
+    "retryFull": "Retry payment",
+    "retrySuccess": "Invoice {{number}} retried successfully!",
+    "exported": "Invoices exported.",
+    "kpis": {
+      "collected": "Collected",
+      "failed": "Failing",
+      "failedCount": "{{count}} invoices",
+      "pending": "Pending"
+    },
+    "columns": {
+      "number": "Number",
+      "subscriber": "Subscriber",
+      "method": "Method",
+      "date": "Date",
+      "status": "Status",
+      "amount": "Amount",
+      "actions": "Actions"
+    },
+    "statuses": {
+      "paga": "Paid",
+      "falhou": "Failed",
+      "pendente": "Pending"
+    },
+    "methods": {
+      "credit-card": "Card",
+      "pix": "Pix",
+      "boleto": "Bank slip"
+    },
+    "filters": {
+      "allStatuses": "All statuses",
+      "allPeriods": "All time",
+      "last30": "Last 30 days",
+      "last90": "Last 90 days",
+      "last12m": "Last 12 months"
+    },
+    "emptyTitle": "No invoices",
+    "emptyDesc": "Adjust the filters to see results.",
+    "detail": {
+      "title": "Invoice detail",
+      "subscriber": "Subscriber",
+      "plan": "Plan",
+      "method": "Method",
+      "date": "Date"
+    }
+  },
+  "contentAdmin": {
+    "title": "Content",
+    "subtitle": "{{count}} items in the library",
+    "add": "New content",
+    "addTitle": "Add content",
+    "addedToast": "Content added.",
+    "toggled": "Visibility updated.",
+    "columns": {
+      "title": "Title",
+      "kind": "Type",
+      "requiredPlan": "Min. plan",
+      "published": "Published",
+      "date": "Date"
+    },
+    "fields": {
+      "title": "Title",
+      "excerpt": "Excerpt",
+      "kind": "Type",
+      "requiredPlan": "Min. plan"
+    },
+    "errors": {
+      "title": "Enter a title.",
+      "excerpt": "Enter an excerpt."
+    }
+  },
+  "reports": {
+    "title": "Reports",
+    "subtitle": "MRR, churn and cohort retention.",
+    "churnRate": "Churn rate",
+    "kpis": {
+      "arr": "ARR",
+      "avgLtv": "Average LTV",
+      "churn": "Churn",
+      "active": "Active"
+    },
+    "mrrTitle": "MRR per month",
+    "mrrSubtitle": "Recurring revenue trend",
+    "churnTitle": "Churn",
+    "churnSubtitle": "Cancellations per month",
+    "newSubsTitle": "New subscribers",
+    "newSubsSubtitle": "Acquisition per month",
+    "distributionTitle": "Status distribution",
+    "distributionSubtitle": "Subscribers by state",
+    "revenueByPlanTitle": "Revenue by plan",
+    "plan": "Plan",
+    "mrr": "MRR",
+    "share": "Share",
+    "cohortTitle": "Cohort retention",
+    "cohortSubtitle": "% of subscribers active per month since joining",
+    "cohort": "Cohort",
+    "size": "Size",
+    "month": "M{{n}}"
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "Manage profile, billing, plans and notifications.",
+    "savedToast": "Changes saved.",
+    "darkMode": "Dark mode",
+    "tabs": {
+      "profile": "Profile",
+      "billing": "Billing",
+      "plans": "Plans",
+      "notifications": "Notifications"
+    },
+    "profile": {
+      "name": "Name",
+      "email": "Email",
+      "role": "Role"
+    },
+    "billing": {
+      "gateway": "Payment gateway",
+      "connected": "Connected",
+      "payout": "Payout account",
+      "autoRetry": "Automatically retry failed payments"
+    },
+    "plans": {
+      "benefits": "benefits",
+      "hint": "Edit plans on the dashboard's Plans page."
+    },
+    "notifications": {
+      "newSub": { "title": "New subscriber", "desc": "Get notified on every new subscription." },
+      "failedPayment": { "title": "Failed payment", "desc": "Be alerted when a charge fails." },
+      "churnAlert": { "title": "Churn alert", "desc": "Weekly cancellation summary." },
+      "weekly": { "title": "Weekly digest", "desc": "MRR, churn and new members by email." }
+    }
+  },
+  "notFound": {
+    "title": "Page not found",
+    "desc": "The page you're looking for doesn't exist or has moved.",
+    "home": "Go home",
+    "dashboard": "Go to dashboard"
+  }
+}

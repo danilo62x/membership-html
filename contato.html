@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Contato — Assinaturas — Membros &amp; Recorrência</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/mb.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="public">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    const field = 'h-11 w-full rounded-lg border border-themed bg-gray-50 px-3 text-sm text-body outline-none focus:border-brand-300 focus-ring dark:bg-gray-900';
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon;
+      const CHANNELS = [
+        { icon: 'mail', key: 'email', value: 'ola@membros.com' },
+        { icon: 'message-circle', key: 'chat', value: '09:00 – 18:00' },
+        { icon: 'help', key: 'help', value: 'help.membros.com' },
+      ];
+      const channelCards = CHANNELS.map((c) =>
+        '<div class="surface-card flex items-start gap-3 rounded-2xl border p-5"><span class="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-brand-500 dark:bg-brand-500/15">' + icon(c.icon, { size: 20 }) + '</span><div><p class="text-sm font-semibold text-heading">' + t('contact.channels.' + c.key) + '</p><p class="mt-0.5 text-sm text-muted">' + c.value + '</p></div></div>'
+      ).join('');
+
+      document.getElementById('tx-main').innerHTML =
+        '<div class="mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-8">' +
+        '<div class="mx-auto max-w-2xl text-center"><h1 class="text-4xl font-bold text-heading">' + t('contact.heading') + '</h1><p class="mt-4 text-muted">' + t('contact.subheading') + '</p></div>' +
+        '<div class="mt-12 grid gap-8 lg:grid-cols-2">' +
+        '<div class="space-y-4">' + channelCards + '</div>' +
+        '<form data-contact class="surface-card space-y-5 rounded-2xl border p-6">' +
+        '<div><label class="mb-2 block text-sm font-medium text-heading">' + t('contact.fields.name') + '</label><input name="name" class="' + field + '" placeholder="' + t('contact.fields.namePlaceholder') + '"/><p data-err-name class="mt-1 hidden text-xs text-error-600"></p></div>' +
+        '<div><label class="mb-2 block text-sm font-medium text-heading">' + t('contact.fields.email') + '</label><input name="email" type="email" class="' + field + '" placeholder="voce@email.com"/><p data-err-email class="mt-1 hidden text-xs text-error-600"></p></div>' +
+        '<div><label class="mb-2 block text-sm font-medium text-heading">' + t('contact.fields.message') + '</label><textarea name="message" rows="4" class="w-full rounded-lg border border-themed bg-gray-50 px-3 py-2 text-sm text-body outline-none focus:border-brand-300 focus-ring dark:bg-gray-900" placeholder="' + t('contact.fields.messagePlaceholder') + '"></textarea><p data-err-message class="mt-1 hidden text-xs text-error-600"></p></div>' +
+        '<button type="submit" class="flex h-11 w-full items-center justify-center rounded-lg bg-brand-500 text-sm font-medium text-white transition hover:bg-brand-600">' + t('contact.send') + '</button>' +
+        '</form></div></div>';
+
+      const form = document.querySelector('[data-contact]');
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        let ok = true;
+        const setErr = (name, msg) => {
+          const el = form.querySelector('[data-err-' + name + ']');
+          if (msg) { el.textContent = msg; el.classList.remove('hidden'); ok = false; }
+          else el.classList.add('hidden');
+        };
+        setErr('name', form.name.value.trim() ? '' : t('contact.errors.name'));
+        const email = form.email.value.trim();
+        setErr('email', !email ? t('contact.errors.email') : (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) ? '' : t('contact.errors.emailInvalid')));
+        const msg = form.message.value.trim();
+        setErr('message', !msg ? t('contact.errors.message') : (msg.length < 10 ? t('contact.errors.messageShort') : ''));
+        if (ok) { UI.notify(t('contact.success'), 'success'); form.reset(); }
+      });
+    };
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Faturas — Assinaturas — Membros &amp; Recorrência</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/mb.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="app" data-guard="true">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    const selectCls = 'h-10 rounded-lg border border-themed bg-transparent px-3 text-sm text-body outline-none focus:border-brand-300 focus-ring';
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon, fmt = UI.fmt;
+      const st = MB.get();
+      const f = st.invoiceFilters;
+      const nameOf = (id) => Query.subscriberName(st.subscribers, id);
+      const filtered = Query.filterInvoices(st.invoices, f, nameOf);
+
+      const collected = st.invoices.filter((i) => i.status === 'paga').reduce((s, i) => s + i.amount, 0);
+      const failed = st.invoices.filter((i) => i.status === 'falhou');
+      const failedSum = failed.reduce((s, i) => s + i.amount, 0);
+      const pending = st.invoices.filter((i) => i.status === 'pendente').length;
+
+      const kpis =
+        UI.kpiCard({ title: t('invoices.kpis.collected'), value: fmt(collected), icon: 'dollar', accent: 'success' }) +
+        UI.kpiCard({ title: t('invoices.kpis.failed'), value: fmt(failedSum), icon: 'trending-down', accent: 'error', hint: t('invoices.kpis.failedCount', { count: failed.length }) }) +
+        UI.kpiCard({ title: t('invoices.kpis.pending'), value: UI.fmtNumber(pending), icon: 'clock', accent: 'warning' });
+
+      const statusOpts = ['', 'paga', 'falhou', 'pendente'].map((s) =>
+        '<option value="' + s + '" ' + (f.status === s ? 'selected' : '') + '>' + (s ? t('invoices.statuses.' + s) : t('invoices.filters.allStatuses')) + '</option>'
+      ).join('');
+      const periodOpts = [['all', 'allPeriods'], ['30d', 'last30'], ['90d', 'last90'], ['12m', 'last12m']].map((p) =>
+        '<option value="' + p[0] + '" ' + (f.period === p[0] ? 'selected' : '') + '>' + t('invoices.filters.' + p[1]) + '</option>'
+      ).join('');
+      const search = '<div class="relative flex-1 sm:max-w-xs"><span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">' + icon('search', { size: 16 }) + '</span><input data-q value="' + (f.query || '') + '" placeholder="' + t('invoices.searchPlaceholder') + '" class="h-10 w-full rounded-lg border border-themed bg-transparent pl-9 pr-3 text-sm text-body outline-none focus:border-brand-300 focus-ring"/></div>';
+      const exportBtn = '<button type="button" data-export class="ml-auto flex h-10 items-center gap-1.5 rounded-lg border border-themed px-4 text-sm font-medium text-body hover:bg-gray-50 dark:hover:bg-gray-800">' + icon('download', { size: 15 }) + t('common.export') + '</button>';
+      const filters = UI.filterBar(search + '<select data-status class="' + selectCls + '">' + statusOpts + '</select><select data-period class="' + selectCls + '">' + periodOpts + '</select>' + exportBtn);
+
+      const table = UI.dataTable({
+        id: 'tbl-inv',
+        searchable: false,
+        rows: filtered,
+        pageSize: 10,
+        columns: [
+          { key: 'number', header: t('invoices.columns.number'), render: (i) => '<span class="font-medium text-heading">' + i.number + '</span>' },
+          { key: '', header: t('invoices.columns.subscriber'), sortable: false, render: (i) => nameOf(i.subscriberId) },
+          { key: 'method', header: t('invoices.columns.method'), render: (i) => t('invoices.methods.' + i.method) },
+          { key: 'date', header: t('invoices.columns.date'), render: (i) => UI.fmtDate(i.date) },
+          { key: 'status', header: t('invoices.columns.status'), render: (i) => UI.invoiceStatusPill(i.status) },
+          { key: 'amount', header: t('invoices.columns.amount'), render: (i) => '<span class="font-medium tabular-nums text-heading">' + fmt(i.amount) + '</span>' },
+          { key: '', header: t('invoices.columns.actions'), sortable: false, render: (i) => i.status !== 'paga' ? '<button type="button" data-retry="' + i.id + '" class="inline-flex items-center gap-1 text-sm font-medium text-brand-600 hover:text-brand-700 dark:text-brand-400">' + icon('refresh-cw', { size: 14 }) + t('invoices.retry') + '</button>' : '<span class="text-xs text-muted">—</span>' },
+        ],
+      });
+
+      document.getElementById('page').innerHTML =
+        UI.pageHeader({ title: t('invoices.title'), subtitle: t('invoices.subtitle'), crumbs: [{ label: t('appNav.dashboard'), href: 'app.html' }, { label: t('invoices.title') }] }) +
+        '<div class="mb-6 grid gap-4 sm:grid-cols-3">' + kpis + '</div>' +
+        filters + table;
+
+      UI.renderTable('tbl-inv');
+
+      const q = document.querySelector('[data-q]');
+      if (q) q.addEventListener('input', () => { MB.setInvoiceFilters({ query: q.value }); window.renderPage(); const inp = document.querySelector('[data-q]'); if (inp) { inp.focus(); const v = inp.value; inp.setSelectionRange(v.length, v.length); } });
+      const status = document.querySelector('[data-status]');
+      if (status) status.addEventListener('change', () => { MB.setInvoiceFilters({ status: status.value }); window.renderPage(); });
+      const period = document.querySelector('[data-period]');
+      if (period) period.addEventListener('change', () => { MB.setInvoiceFilters({ period: period.value }); window.renderPage(); });
+      const exp = document.querySelector('[data-export]');
+      if (exp) exp.addEventListener('click', () => UI.notify(t('invoices.exported'), 'success'));
+      document.querySelectorAll('[data-retry]').forEach((b) => b.addEventListener('click', () => {
+        const id = b.getAttribute('data-retry');
+        const inv = MB.get().invoices.find((x) => x.id === id);
+        MB.retryInvoice(id);
+        UI.notify(t('invoices.retrySuccess', { number: inv.number }), 'success');
+        window.renderPage();
+      }));
+    };
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

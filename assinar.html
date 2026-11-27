@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Assinar — Assinaturas — Membros &amp; Recorrência</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/mb.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="public">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    const STEP_KEYS = ['plan', 'details', 'payment', 'welcome'];
+    let step = 0;
+    let method = 'credit-card';
+
+    const field = 'h-11 w-full rounded-lg border border-themed bg-gray-50 px-3 text-sm text-body outline-none focus:border-brand-300 focus-ring dark:bg-gray-900';
+
+    function stepper() {
+      const t = UI.t, icon = UI.icon;
+      return '<ol class="mb-10 flex items-center justify-center gap-2 sm:gap-4">' +
+        STEP_KEYS.map((k, i) => {
+          const done = i < step, active = i === step;
+          const circle = '<span class="flex h-8 w-8 items-center justify-center rounded-full text-sm font-semibold ' +
+            (active ? 'bg-brand-500 text-white' : done ? 'bg-success-500 text-white' : 'bg-gray-100 text-muted dark:bg-gray-800') + '">' +
+            (done ? icon('check', { size: 16 }) : (i + 1)) + '</span>';
+          const label = '<span class="hidden text-sm font-medium sm:block ' + (active ? 'text-heading' : 'text-muted') + '">' + t('subscribe.steps.' + k) + '</span>';
+          const sep = i < STEP_KEYS.length - 1 ? '<span class="h-px w-6 bg-gray-200 dark:bg-gray-700 sm:w-10"></span>' : '';
+          return '<li class="flex items-center gap-2 sm:gap-4"><div class="flex items-center gap-2">' + circle + label + '</div>' + sep + '</li>';
+        }).join('') + '</ol>';
+    }
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon, fmt = UI.fmt;
+      const ck = MB.getCheckout();
+      const cycle = ck.cycle;
+      const plans = MB.get().plans.filter((p) => p.active);
+      const plan = Data.planById(ck.selectedPlan || 'pro');
+      const price = cycle === 'annual' ? plan.priceAnnual : plan.priceMonthly;
+
+      let body = '';
+
+      if (step === 0) {
+        const cards = plans.map((p) => {
+          const active = p.id === plan.id;
+          const pPrice = cycle === 'annual' ? p.priceAnnual / 12 : p.priceMonthly;
+          return '<button type="button" data-pick="' + p.id + '" class="surface-card rounded-2xl border p-5 text-left transition ' +
+            (active ? 'border-brand-500 ring-2 ring-brand-500' : 'hover:border-brand-300') + '">' +
+            '<div class="flex items-center justify-between"><h3 class="font-semibold text-heading">' + p.name + '</h3>' +
+            (active ? icon('check-circle', { size: 20, className: 'text-brand-500' }) : '') + '</div>' +
+            '<p class="mt-2 text-2xl font-bold text-heading">' + fmt(pPrice) + '<span class="text-sm font-normal text-muted">' + t('plans.perMonth') + '</span></p></button>';
+        }).join('');
+        body = '<div class="space-y-6">' + UI.pricingToggle(cycle) +
+          '<div class="grid gap-4 sm:grid-cols-3">' + cards + '</div>' +
+          '<div class="flex justify-end"><button type="button" data-next class="flex h-11 items-center gap-2 rounded-lg bg-brand-500 px-6 text-sm font-medium text-white transition hover:bg-brand-600">' + t('subscribe.continue') + icon('arrow-right', { size: 16 }) + '</button></div></div>';
+      } else if (step === 1) {
+        body = '<form data-details class="mx-auto max-w-lg space-y-5">' +
+          '<div><label class="mb-2 block text-sm font-medium text-heading">' + t('subscribe.fields.name') + '</label><input name="name" required placeholder="' + t('subscribe.fields.namePlaceholder') + '" class="' + field + '"/><p data-err-name class="mt-1 hidden text-xs text-error-600"></p></div>' +
+          '<div><label class="mb-2 block text-sm font-medium text-heading">' + t('subscribe.fields.email') + '</label><input name="email" type="email" required placeholder="voce@email.com" class="' + field + '"/><p data-err-email class="mt-1 hidden text-xs text-error-600"></p></div>' +
+          '<div><label class="mb-2 block text-sm font-medium text-heading">' + t('subscribe.fields.document') + '</label><input name="document" required placeholder="000.000.000-00" class="' + field + '"/><p data-err-document class="mt-1 hidden text-xs text-error-600"></p></div>' +
+          '<div class="flex justify-between"><button type="button" data-back class="flex h-11 items-center gap-2 rounded-lg border border-themed px-6 text-sm font-medium text-body transition hover:bg-gray-50 dark:hover:bg-gray-800">' + icon('arrow-left', { size: 16 }) + t('subscribe.back') + '</button>' +
+          '<button type="submit" class="flex h-11 items-center gap-2 rounded-lg bg-brand-500 px-6 text-sm font-medium text-white transition hover:bg-brand-600">' + t('subscribe.continue') + icon('arrow-right', { size: 16 }) + '</button></div></form>';
+      } else if (step === 2) {
+        const methods = ['credit-card', 'pix', 'boleto'].map((m) =>
+          '<button type="button" data-method="' + m + '" class="flex flex-col items-center gap-1.5 rounded-xl border p-3 text-xs font-medium transition ' +
+          (method === m ? 'border-brand-500 bg-brand-50 text-brand-600 dark:bg-brand-500/15' : 'border-themed text-body') + '">' +
+          icon(m === 'credit-card' ? 'credit-card' : m === 'pix' ? 'pix' : 'file-invoice', { size: 18 }) + t('invoices.methods.' + m) + '</button>'
+        ).join('');
+        let methodBody = '';
+        if (method === 'credit-card') {
+          methodBody =
+            '<div><label class="mb-2 block text-sm font-medium text-heading">' + t('subscribe.fields.cardName') + '</label><input class="' + field + '" placeholder="' + t('subscribe.fields.cardName') + '"/></div>' +
+            '<div><label class="mb-2 block text-sm font-medium text-heading">' + t('subscribe.fields.cardNumber') + '</label><input class="' + field + '" placeholder="0000 0000 0000 0000"/></div>' +
+            '<div class="grid grid-cols-2 gap-4"><div><label class="mb-2 block text-sm font-medium text-heading">' + t('subscribe.fields.expiry') + '</label><input class="' + field + '" placeholder="MM/AA"/></div><div><label class="mb-2 block text-sm font-medium text-heading">' + t('subscribe.fields.cvc') + '</label><input class="' + field + '" placeholder="123"/></div></div>';
+        } else if (method === 'pix') {
+          methodBody = '<div class="rounded-xl border border-dashed border-themed p-6 text-center text-sm text-muted">' + icon('qr', { size: 40, className: 'mx-auto text-brand-500' }) + '<p class="mt-3">' + t('subscribe.pixHint') + '</p></div>';
+        } else {
+          methodBody = '<div class="rounded-xl border border-dashed border-themed p-6 text-center text-sm text-muted">' + icon('file-invoice', { size: 40, className: 'mx-auto text-brand-500' }) + '<p class="mt-3">' + t('subscribe.boletoHint') + '</p></div>';
+        }
+        body = '<form data-payment class="mx-auto max-w-lg space-y-5"><div class="grid grid-cols-3 gap-2">' + methods + '</div>' + methodBody +
+          '<div class="flex justify-between"><button type="button" data-back class="flex h-11 items-center gap-2 rounded-lg border border-themed px-6 text-sm font-medium text-body transition hover:bg-gray-50 dark:hover:bg-gray-800">' + icon('arrow-left', { size: 16 }) + t('subscribe.back') + '</button>' +
+          '<button type="submit" class="flex h-11 items-center gap-2 rounded-lg bg-brand-500 px-6 text-sm font-medium text-white transition hover:bg-brand-600">' + t('subscribe.confirm', { amount: fmt(price) }) + '</button></div></form>';
+      } else {
+        body = '<div class="mx-auto max-w-md text-center"><span class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-success-50 text-success-500 dark:bg-success-500/15">' + icon('check-circle', { size: 36 }) + '</span>' +
+          '<h2 class="mt-6 text-2xl font-bold text-heading">' + t('subscribe.welcomeTitle') + '</h2><p class="mt-2 text-muted">' + t('subscribe.welcomeDesc', { plan: plan.name }) + '</p>' +
+          '<div class="surface-card mt-6 rounded-xl border p-4 text-left text-sm"><div class="flex items-center justify-between"><span class="text-muted">' + t('subscribe.summary.plan') + '</span><span class="font-medium text-heading">' + plan.name + '</span></div>' +
+          '<div class="mt-2 flex items-center justify-between"><span class="text-muted">' + t('subscribe.summary.cycle') + '</span><span class="font-medium text-heading">' + t('plans.cycles.' + cycle) + '</span></div>' +
+          '<div class="mt-2 flex items-center justify-between"><span class="text-muted">' + t('subscribe.summary.total') + '</span><span class="font-bold text-heading">' + fmt(price) + '</span></div></div>' +
+          '<div class="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center"><a href="conteudo.html" class="flex h-11 items-center justify-center rounded-lg bg-brand-500 px-6 text-sm font-medium text-white transition hover:bg-brand-600">' + t('subscribe.exploreContent') + '</a>' +
+          '<a href="index.html" class="flex h-11 items-center justify-center rounded-lg border border-themed px-6 text-sm font-medium text-body transition hover:bg-gray-50 dark:hover:bg-gray-800">' + t('subscribe.backHome') + '</a></div></div>';
+      }
+
+      document.getElementById('tx-main').innerHTML =
+        '<div class="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8">' +
+        '<h1 class="text-center text-3xl font-bold text-heading">' + t('subscribe.heading') + '</h1>' +
+        '<p class="mt-3 text-center text-muted">' + t('subscribe.subheading') + '</p>' +
+        '<div class="mt-10">' + stepper() + body + '</div></div>';
+
+      wire();
+    };
+
+    function wire() {
+      const t = UI.t;
+      document.querySelectorAll('[data-pick]').forEach((b) =>
+        b.addEventListener('click', () => { MB.selectPlan(b.getAttribute('data-pick')); window.renderPage(); })
+      );
+      const next = document.querySelector('[data-next]');
+      if (next) next.addEventListener('click', () => { step = 1; window.renderPage(); });
+      document.querySelectorAll('[data-back]').forEach((b) =>
+        b.addEventListener('click', () => { step = Math.max(0, step - 1); window.renderPage(); })
+      );
+      document.querySelectorAll('[data-method]').forEach((b) =>
+        b.addEventListener('click', () => { method = b.getAttribute('data-method'); window.renderPage(); })
+      );
+      const details = document.querySelector('[data-details]');
+      if (details) details.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const f = details;
+        let ok = true;
+        const setErr = (name, msg) => {
+          const el = f.querySelector('[data-err-' + name + ']');
+          if (msg) { el.textContent = msg; el.classList.remove('hidden'); ok = false; }
+          else el.classList.add('hidden');
+        };
+        setErr('name', f.name.value.trim() ? '' : t('subscribe.errors.name'));
+        const email = f.email.value.trim();
+        setErr('email', !email ? t('subscribe.errors.email') : (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) ? '' : t('subscribe.errors.emailInvalid')));
+        setErr('document', f.document.value.trim() ? '' : t('subscribe.errors.document'));
+        if (ok) { step = 2; window.renderPage(); }
+      });
+      const payment = document.querySelector('[data-payment]');
+      if (payment) payment.addEventListener('submit', (e) => {
+        e.preventDefault();
+        step = 3;
+        UI.notify(t('subscribe.successToast'), 'success');
+        window.renderPage();
+      });
+    }
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

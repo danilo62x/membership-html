@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Configurações — Assinaturas — Membros &amp; Recorrência</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/mb.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="app" data-guard="true">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    let activeTab = 0;
+    const field = 'h-11 w-full rounded-lg border border-themed bg-gray-50 px-3 text-sm text-body outline-none focus:border-brand-300 focus-ring dark:bg-gray-900';
+
+    function tabItems() {
+      const t = UI.t, icon = UI.icon;
+      const user = Auth.getUser() || {};
+
+      const profile =
+        '<form data-profile class="max-w-lg space-y-5">' +
+        '<div><label class="mb-2 block text-sm font-medium text-heading">' + t('settings.profile.name') + '</label><input name="name" value="' + (user.name || '') + '" class="' + field + '"/></div>' +
+        '<div><label class="mb-2 block text-sm font-medium text-heading">' + t('settings.profile.email') + '</label><input name="email" type="email" value="' + (user.email || '') + '" class="' + field + '"/></div>' +
+        '<div><label class="mb-2 block text-sm font-medium text-heading">' + t('settings.profile.role') + '</label><input name="role" value="' + (user.role || '') + '" class="' + field + '"/></div>' +
+        '<div class="flex items-center justify-between rounded-xl border border-themed p-4"><span class="text-sm font-medium text-heading">' + t('settings.darkMode') + '</span><button type="button" data-dark>' + UI.switchToggle(UIState.get().darkMode) + '</button></div>' +
+        '<button type="submit" class="h-11 rounded-lg bg-brand-500 px-6 text-sm font-medium text-white hover:bg-brand-600">' + t('common.save') + '</button></form>';
+
+      const billing =
+        '<div class="max-w-lg space-y-5">' +
+        '<div class="flex items-center justify-between rounded-xl border border-themed p-4"><div class="flex items-center gap-3"><span class="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-50 text-brand-500 dark:bg-brand-500/15">' + icon('credit-card', { size: 18 }) + '</span><div><p class="text-sm font-medium text-heading">' + t('settings.billing.gateway') + '</p><p class="text-xs text-muted">Stripe · MercadoPago</p></div></div>' + UI.badge(t('settings.billing.connected'), 'success') + '</div>' +
+        '<div><label class="mb-2 block text-sm font-medium text-heading">' + t('settings.billing.payout') + '</label><input value="•••• •••• •••• 4242" class="' + field + '" readonly/></div>' +
+        '<label class="flex items-center justify-between rounded-xl border border-themed p-4"><span class="text-sm text-body">' + t('settings.billing.autoRetry') + '</span>' + UI.switchToggle(true) + '</label>' +
+        '<button type="button" data-save-generic class="h-11 rounded-lg bg-brand-500 px-6 text-sm font-medium text-white hover:bg-brand-600">' + t('common.save') + '</button></div>';
+
+      const plansBody =
+        '<div class="space-y-3">' + MB.get().plans.map((p) =>
+          '<div class="flex items-center justify-between rounded-xl border border-themed p-4"><div><p class="text-sm font-semibold text-heading">' + p.name + '</p><p class="text-xs text-muted">' + p.benefitKeys.length + ' ' + t('settings.plans.benefits') + ' · ' + UI.fmt(p.priceMonthly) + t('plans.perMonth') + '</p></div>' + UI.badge(p.active ? t('plansAdmin.active') : t('plansAdmin.archived'), p.active ? 'success' : 'gray') + '</div>'
+        ).join('') + '<p class="text-sm text-muted">' + t('settings.plans.hint') + ' <a href="app-planos.html" class="font-medium text-brand-600 hover:text-brand-700 dark:text-brand-400">' + t('appNav.plans') + '</a></p></div>';
+
+      const NOTIF = ['newSub', 'failedPayment', 'churnAlert', 'weekly'];
+      const notifications =
+        '<div class="max-w-lg space-y-3">' + NOTIF.map((n, i) =>
+          '<label class="flex items-center justify-between rounded-xl border border-themed p-4"><div><p class="text-sm font-medium text-heading">' + t('settings.notifications.' + n + '.title') + '</p><p class="text-xs text-muted">' + t('settings.notifications.' + n + '.desc') + '</p></div>' + UI.switchToggle(i < 3) + '</label>'
+        ).join('') + '</div>';
+
+      return [
+        { label: t('settings.tabs.profile'), icon: 'user', content: profile },
+        { label: t('settings.tabs.billing'), icon: 'credit-card', content: billing },
+        { label: t('settings.tabs.plans'), icon: 'package', content: plansBody },
+        { label: t('settings.tabs.notifications'), icon: 'bell', content: notifications },
+      ];
+    }
+
+    window.renderPage = function () {
+      const t = UI.t;
+      document.getElementById('page').innerHTML =
+        UI.pageHeader({ title: t('settings.title'), subtitle: t('settings.subtitle'), crumbs: [{ label: t('appNav.dashboard'), href: 'app.html' }, { label: t('settings.title') }] }) +
+        '<div class="surface-card rounded-2xl border p-6">' + UI.tabs(tabItems(), activeTab) + '</div>';
+      wireTab();
+    };
+
+    // Tab switching: layout.js delegates clicks to window.onTabChange.
+    window.onTabChange = function (index, wrap) {
+      activeTab = index;
+      const items = tabItems();
+      // re-render heads + panel
+      const heads = wrap.querySelectorAll('[data-tab]');
+      heads.forEach((h, i) => {
+        h.className = '-mb-px inline-flex items-center gap-2 whitespace-nowrap border-b-2 px-4 py-2.5 text-sm font-medium transition ' +
+          (i === index ? 'border-brand-500 text-brand-600 dark:text-brand-400' : 'border-transparent text-muted hover:border-gray-300 hover:text-body dark:hover:border-gray-700');
+      });
+      wrap.querySelector('[data-tab-panel]').innerHTML = items[index] ? items[index].content : '';
+      wireTab();
+    };
+
+    function wireTab() {
+      const t = UI.t;
+      const profile = document.querySelector('[data-profile]');
+      if (profile) {
+        profile.addEventListener('submit', (e) => {
+          e.preventDefault();
+          Auth.updateProfile({ name: profile.name.value, email: profile.email.value, role: profile.role.value });
+          UI.notify(t('settings.savedToast'), 'success');
+        });
+        const dark = profile.querySelector('[data-dark]');
+        if (dark) dark.addEventListener('click', () => { UIState.toggleDarkMode(); window.renderPage(); });
+      }
+      const generic = document.querySelector('[data-save-generic]');
+      if (generic) generic.addEventListener('click', () => UI.notify(t('settings.savedToast'), 'success'));
+    }
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

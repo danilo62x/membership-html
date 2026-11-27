@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Planos — Assinaturas — Membros &amp; Recorrência</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/mb.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="app" data-guard="true">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    const ACCENT_ICON = { brand: 'star', success: 'crown', warning: 'gift' };
+    const field = 'h-11 w-full rounded-lg border border-themed bg-gray-50 px-3 text-sm text-body outline-none focus:border-brand-300 focus-ring dark:bg-gray-900';
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon, fmt = UI.fmt;
+      const plans = MB.get().plans;
+      const activeCount = plans.filter((p) => p.active).length;
+
+      const cards = plans.map((p) => {
+        const benefits = p.benefitKeys.slice(0, 4).map((bk) => '<li class="flex items-start gap-2 text-sm text-body">' + icon('check', { size: 15, strokeWidth: 2.5, className: 'mt-0.5 text-success-500' }) + t('plans.benefits.' + bk) + '</li>').join('');
+        return '<div class="surface-card flex flex-col rounded-2xl border p-6 ' + (p.active ? '' : 'opacity-60') + '">' +
+          '<div class="flex items-start justify-between"><div class="flex items-center gap-2.5"><span class="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-500 dark:bg-brand-500/15">' + icon(ACCENT_ICON[p.accent] || 'star', { size: 20 }) + '</span><div><h3 class="font-semibold text-heading">' + p.name + '</h3>' + UI.badge(p.active ? t('plansAdmin.active') : t('plansAdmin.archived'), p.active ? 'success' : 'gray') + '</div></div></div>' +
+          '<p class="mt-4 text-2xl font-bold text-heading">' + fmt(p.priceMonthly) + '<span class="text-sm font-normal text-muted">' + t('plans.perMonth') + '</span></p>' +
+          '<p class="mt-0.5 text-xs text-muted">' + t('plansAdmin.annual', { price: fmt(p.priceAnnual) }) + '</p>' +
+          '<ul class="mt-4 flex-1 space-y-2">' + benefits + '</ul>' +
+          '<div class="mt-6 flex gap-2"><button type="button" data-edit="' + p.id + '" class="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-lg border border-themed text-sm font-medium text-body hover:bg-gray-50 dark:hover:bg-gray-800">' + icon('edit', { size: 15 }) + t('common.edit') + '</button>' +
+          '<button type="button" data-archive="' + p.id + '" class="flex h-10 items-center justify-center rounded-lg border border-themed px-3 text-sm font-medium ' + (p.active ? 'text-warning-600' : 'text-success-600') + ' hover:bg-gray-50 dark:hover:bg-gray-800">' + (p.active ? t('plansAdmin.archive') : t('plansAdmin.activate')) + '</button></div></div>';
+      }).join('');
+
+      document.getElementById('page').innerHTML =
+        UI.pageHeader({ title: t('plansAdmin.title'), subtitle: t('plansAdmin.subtitle', { count: activeCount }), crumbs: [{ label: t('appNav.dashboard'), href: 'app.html' }, { label: t('plansAdmin.title') }] }) +
+        '<div class="grid gap-6 lg:grid-cols-3">' + cards + '</div>' +
+        UI.modal('mdl-plan', {});
+
+      document.querySelectorAll('[data-edit]').forEach((b) => b.addEventListener('click', () => openEdit(b.getAttribute('data-edit'))));
+      document.querySelectorAll('[data-archive]').forEach((b) => b.addEventListener('click', () => {
+        const id = b.getAttribute('data-archive');
+        const p = MB.get().plans.find((x) => x.id === id);
+        MB.archivePlan(id);
+        UI.notify(p.active ? t('plansAdmin.archivedToast') : t('plansAdmin.activatedToast'), 'success');
+        window.renderPage();
+      }));
+    };
+
+    function openEdit(id) {
+      const t = UI.t;
+      const p = MB.get().plans.find((x) => x.id === id);
+      if (!p) return;
+      const body =
+        '<form data-plan-form class="space-y-5">' +
+        '<div><label class="mb-2 block text-sm font-medium text-heading">' + t('plansAdmin.fields.name') + '</label><input name="name" value="' + p.name + '" class="' + field + '"/><p data-err-name class="mt-1 hidden text-xs text-error-600"></p></div>' +
+        '<div class="grid grid-cols-2 gap-4"><div><label class="mb-2 block text-sm font-medium text-heading">' + t('plansAdmin.fields.priceMonthly') + '</label><input name="priceMonthly" type="number" step="0.01" value="' + p.priceMonthly + '" class="' + field + '"/></div>' +
+        '<div><label class="mb-2 block text-sm font-medium text-heading">' + t('plansAdmin.fields.priceAnnual') + '</label><input name="priceAnnual" type="number" step="0.01" value="' + p.priceAnnual + '" class="' + field + '"/></div></div>' +
+        '<p data-err-price class="hidden text-xs text-error-600"></p></form>';
+      const footer = '<button type="button" data-modal-close class="h-10 rounded-lg border border-themed px-4 text-sm font-medium text-body hover:bg-gray-50 dark:hover:bg-gray-800">' + t('common.cancel') + '</button>' +
+        '<button type="button" data-save class="h-10 rounded-lg bg-brand-500 px-4 text-sm font-medium text-white hover:bg-brand-600">' + t('common.save') + '</button>';
+      const mdl = document.getElementById('mdl-plan');
+      mdl.querySelector('h2').textContent = t('plansAdmin.editTitle', { name: p.name });
+      mdl.querySelector('[data-modal-body]').innerHTML = body;
+      mdl.querySelector('[data-modal-footer]').innerHTML = footer;
+      mdl.querySelector('[data-save]').addEventListener('click', () => {
+        const f = mdl.querySelector('[data-plan-form]');
+        const name = f.name.value.trim();
+        const pm = parseFloat(f.priceMonthly.value), pa = parseFloat(f.priceAnnual.value);
+        let ok = true;
+        const en = f.querySelector('[data-err-name]'), ep = f.querySelector('[data-err-price]');
+        if (!name) { en.textContent = t('plansAdmin.errors.name'); en.classList.remove('hidden'); ok = false; } else en.classList.add('hidden');
+        if (isNaN(pm) || pm < 0 || isNaN(pa) || pa < 0) { ep.textContent = t('plansAdmin.errors.price'); ep.classList.remove('hidden'); ok = false; } else ep.classList.add('hidden');
+        if (!ok) return;
+        MB.updatePlan(id, { name, priceMonthly: pm, priceAnnual: pa });
+        UI.notify(t('plansAdmin.savedToast'), 'success');
+        UI.closeModal('mdl-plan');
+        window.renderPage();
+      });
+      UI.openModal('mdl-plan');
+    }
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

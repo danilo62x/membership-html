@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Conteúdo — Assinaturas — Membros &amp; Recorrência</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/mb.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="app" data-guard="true">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    const KIND_ICON = { article: 'file-text', lesson: 'layers', download: 'download' };
+    const field = 'h-11 w-full rounded-lg border border-themed bg-gray-50 px-3 text-sm text-body outline-none focus:border-brand-300 focus-ring dark:bg-gray-900';
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon;
+      const content = MB.get().content;
+
+      const addBtn = '<button type="button" data-add class="flex h-10 items-center gap-1.5 rounded-lg bg-brand-500 px-4 text-sm font-medium text-white hover:bg-brand-600">' + icon('plus', { size: 16 }) + t('contentAdmin.add') + '</button>';
+
+      const table = UI.dataTable({
+        id: 'tbl-content',
+        rows: content,
+        pageSize: 8,
+        searchKeys: ['title', 'excerpt'],
+        columns: [
+          { key: 'title', header: t('contentAdmin.columns.title'), render: (c) => '<div class="flex items-center gap-3"><span class="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-50 text-brand-500 dark:bg-brand-500/15">' + icon(KIND_ICON[c.kind], { size: 16 }) + '</span><div><p class="font-medium text-heading">' + c.title + '</p><p class="line-clamp-1 text-xs text-muted">' + c.excerpt + '</p></div></div>' },
+          { key: 'kind', header: t('contentAdmin.columns.kind'), render: (c) => t('content.kinds.' + c.kind) },
+          { key: 'requiredPlan', header: t('contentAdmin.columns.requiredPlan'), render: (c) => UI.badge(Data.planById(c.requiredPlan).name, 'brand') },
+          { key: 'published', header: t('contentAdmin.columns.published'), sortable: false, render: (c) => '<button type="button" data-toggle="' + c.id + '" aria-label="toggle">' + UI.switchToggle(c.published) + '</button>' },
+          { key: 'publishedAt', header: t('contentAdmin.columns.date'), render: (c) => UI.fmtDate(c.publishedAt) },
+        ],
+      });
+
+      document.getElementById('page').innerHTML =
+        UI.pageHeader({ title: t('contentAdmin.title'), subtitle: t('contentAdmin.subtitle', { count: content.length }), crumbs: [{ label: t('appNav.dashboard'), href: 'app.html' }, { label: t('contentAdmin.title') }], action: addBtn }) +
+        table +
+        UI.modal('mdl-content', {});
+
+      UI.renderTable('tbl-content');
+
+      document.querySelector('[data-add]').addEventListener('click', openAdd);
+      bindToggles();
+    };
+
+    function bindToggles() {
+      const t = UI.t;
+      document.querySelectorAll('[data-toggle]').forEach((b) => b.addEventListener('click', () => {
+        MB.toggleContentPublished(b.getAttribute('data-toggle'));
+        UI.notify(t('contentAdmin.toggled'), 'success');
+        window.renderPage();
+      }));
+    }
+
+    function openAdd() {
+      const t = UI.t;
+      const kindOpts = ['article', 'lesson', 'download'].map((k) => '<option value="' + k + '">' + t('content.kinds.' + k) + '</option>').join('');
+      const planOpts = ['basico', 'pro', 'premium'].map((p) => '<option value="' + p + '">' + Data.planById(p).name + '</option>').join('');
+      const body =
+        '<form data-content-form class="space-y-5">' +
+        '<div><label class="mb-2 block text-sm font-medium text-heading">' + t('contentAdmin.fields.title') + '</label><input name="title" class="' + field + '"/><p data-err-title class="mt-1 hidden text-xs text-error-600"></p></div>' +
+        '<div><label class="mb-2 block text-sm font-medium text-heading">' + t('contentAdmin.fields.excerpt') + '</label><textarea name="excerpt" rows="3" class="w-full rounded-lg border border-themed bg-gray-50 px-3 py-2 text-sm text-body outline-none focus:border-brand-300 focus-ring dark:bg-gray-900"></textarea><p data-err-excerpt class="mt-1 hidden text-xs text-error-600"></p></div>' +
+        '<div class="grid grid-cols-2 gap-4"><div><label class="mb-2 block text-sm font-medium text-heading">' + t('contentAdmin.fields.kind') + '</label><select name="kind" class="' + field + '">' + kindOpts + '</select></div>' +
+        '<div><label class="mb-2 block text-sm font-medium text-heading">' + t('contentAdmin.fields.requiredPlan') + '</label><select name="requiredPlan" class="' + field + '">' + planOpts + '</select></div></div></form>';
+      const footer = '<button type="button" data-modal-close class="h-10 rounded-lg border border-themed px-4 text-sm font-medium text-body hover:bg-gray-50 dark:hover:bg-gray-800">' + t('common.cancel') + '</button>' +
+        '<button type="button" data-save class="h-10 rounded-lg bg-brand-500 px-4 text-sm font-medium text-white hover:bg-brand-600">' + t('common.create') + '</button>';
+      const mdl = document.getElementById('mdl-content');
+      mdl.querySelector('h2').textContent = t('contentAdmin.addTitle');
+      mdl.querySelector('[data-modal-body]').innerHTML = body;
+      mdl.querySelector('[data-modal-footer]').innerHTML = footer;
+      mdl.querySelector('[data-save]').addEventListener('click', () => {
+        const f = mdl.querySelector('[data-content-form]');
+        let ok = true;
+        const set = (name, msg) => { const el = f.querySelector('[data-err-' + name + ']'); if (msg) { el.textContent = msg; el.classList.remove('hidden'); ok = false; } else el.classList.add('hidden'); };
+        set('title', f.title.value.trim() ? '' : t('contentAdmin.errors.title'));
+        set('excerpt', f.excerpt.value.trim() ? '' : t('contentAdmin.errors.excerpt'));
+        if (!ok) return;
+        MB.addContent({ title: f.title.value.trim(), excerpt: f.excerpt.value.trim(), kind: f.kind.value, requiredPlan: f.requiredPlan.value, publishedAt: new Date().toISOString(), duration: '—', gradient: 'from-brand-500 to-blue-light-500', published: true });
+        UI.notify(t('contentAdmin.addedToast'), 'success');
+        UI.closeModal('mdl-content');
+        window.renderPage();
+      });
+      UI.openModal('mdl-content');
+    }
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

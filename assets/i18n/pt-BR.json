@@ -1,0 +1,516 @@
+{
+  "brand": "Membros",
+  "common": {
+    "search": "Buscar",
+    "noResults": "Nenhum resultado encontrado.",
+    "previous": "Anterior",
+    "next": "Próximo",
+    "showing": "Mostrando {{from}}–{{to}} de {{total}}",
+    "viewAll": "Ver todos",
+    "save": "Salvar",
+    "cancel": "Cancelar",
+    "create": "Criar",
+    "edit": "Editar",
+    "clear": "Limpar",
+    "export": "Exportar",
+    "theme": "Tema"
+  },
+  "nav": {
+    "plans": "Planos",
+    "content": "Conteúdo",
+    "about": "Sobre",
+    "contact": "Contato",
+    "login": "Entrar",
+    "subscribe": "Assinar",
+    "dashboard": "Painel"
+  },
+  "footer": {
+    "tagline": "A plataforma de assinaturas que aproxima você da sua comunidade.",
+    "legal": "Membros é um template de demonstração. Sem cobranças reais.",
+    "rights": "Todos os direitos reservados.",
+    "privacy": "Privacidade",
+    "docs": "Documentação",
+    "help": "Ajuda"
+  },
+  "appNav": {
+    "overview": "Visão geral",
+    "revenue": "Receita",
+    "content": "Conteúdo",
+    "preferences": "Preferências",
+    "dashboard": "Painel",
+    "subscribers": "Assinantes",
+    "plans": "Planos",
+    "invoices": "Faturas",
+    "reports": "Relatórios",
+    "contentAdmin": "Conteúdo",
+    "settings": "Configurações",
+    "collapse": "Recolher menu",
+    "logout": "Sair",
+    "searchPlaceholder": "Buscar assinantes, faturas…",
+    "notifications": "Notificações",
+    "upsellTitle": "Receita recorrente",
+    "upsellDesc": "Acompanhe MRR e churn",
+    "viewReports": "Ver relatórios"
+  },
+  "notifications": {
+    "newSubscriber": "{{name}} assinou um plano",
+    "paymentFailed": "Falha no pagamento {{name}}",
+    "trialEnding": "Trial de {{name}} acaba em breve"
+  },
+  "cookie": {
+    "title": "Usamos cookies",
+    "desc": "Para melhorar sua experiência. Veja nossa",
+    "policy": "política de privacidade",
+    "accept": "Aceitar",
+    "decline": "Recusar"
+  },
+  "auth": {
+    "loginTitle": "Bem-vindo de volta",
+    "loginSubtitle": "Acesse o painel de gestão de assinaturas",
+    "registerTitle": "Crie sua conta",
+    "registerSubtitle": "Comece a gerenciar sua membership",
+    "email": "E-mail",
+    "password": "Senha",
+    "name": "Nome",
+    "namePlaceholder": "Seu nome completo",
+    "remember": "Lembrar de mim",
+    "forgot": "Esqueceu a senha?",
+    "loginCta": "Entrar",
+    "registerCta": "Criar conta",
+    "loggingIn": "Entrando…",
+    "loginError": "Informe e-mail e senha.",
+    "loginSuccess": "Login realizado com sucesso!",
+    "registerSuccess": "Conta criada com sucesso!",
+    "noAccount": "Ainda não tem conta?",
+    "hasAccount": "Já tem uma conta?",
+    "demoTitle": "Conta demo",
+    "demoHint": "Qualquer e-mail e senha funcionam."
+  },
+  "home": {
+    "hero": {
+      "badge": "7 dias grátis em qualquer plano",
+      "title": "Sua comunidade, conteúdo exclusivo e receita recorrente em um só lugar",
+      "subtitle": "Lance sua assinatura, gerencie membros e acompanhe MRR e churn com uma plataforma feita para criadores e negócios.",
+      "ctaPrimary": "Assinar agora",
+      "ctaSecondary": "Ver planos"
+    },
+    "stats": {
+      "members": "Membros ativos",
+      "contents": "Conteúdos publicados",
+      "rating": "Avaliação média",
+      "retention": "Retenção mensal"
+    },
+    "benefits": {
+      "title": "Tudo para sua membership crescer",
+      "subtitle": "Recursos pensados para reter assinantes e aumentar o LTV.",
+      "items": {
+        "library": { "title": "Biblioteca de conteúdo", "desc": "Artigos, aulas e downloads organizados por plano." },
+        "recurring": { "title": "Cobrança recorrente", "desc": "Mensal ou anual, com tentativas automáticas." },
+        "exclusive": { "title": "Acesso exclusivo", "desc": "Libere conteúdo premium por nível de assinatura." },
+        "community": { "title": "Comunidade", "desc": "Espaço fechado para membros conversarem." },
+        "cancel": { "title": "Cancele quando quiser", "desc": "Sem fidelidade. Transparência total." },
+        "updates": { "title": "Novidades sempre", "desc": "Conteúdo novo toda semana para seus membros." }
+      }
+    },
+    "plans": {
+      "title": "Planos para todo momento",
+      "subtitle": "Escolha o nível ideal e mude quando precisar.",
+      "compare": "Comparar todos os recursos"
+    },
+    "social": {
+      "title": "Quem assina, recomenda",
+      "t1": { "quote": "Migrei minha comunidade e o churn caiu pela metade.", "author": "Renata M.", "role": "Criadora de conteúdo" },
+      "t2": { "quote": "O painel de MRR me deu clareza total sobre a receita.", "author": "Paulo C.", "role": "Fundador" },
+      "t3": { "quote": "Conteúdo exclusivo por plano ficou simples de gerenciar.", "author": "Júlia A.", "role": "Educadora" }
+    },
+    "faq": {
+      "title": "Perguntas frequentes",
+      "q1": { "q": "Posso trocar de plano depois?", "a": "Sim, faça upgrade ou downgrade a qualquer momento. O valor é ajustado proporcionalmente." },
+      "q2": { "q": "Como funciona o período de teste?", "a": "Você tem 7 dias grátis em qualquer plano. Cancele antes do fim sem cobrança." },
+      "q3": { "q": "Quais formas de pagamento são aceitas?", "a": "Cartão de crédito, Pix e boleto, com renovação automática quando aplicável." },
+      "q4": { "q": "O conteúdo é liberado por plano?", "a": "Sim. Cada conteúdo define o plano mínimo necessário para acesso." }
+    },
+    "cta": {
+      "title": "Pronto para começar?",
+      "subtitle": "Crie sua assinatura em minutos e comece a entregar valor recorrente.",
+      "button": "Assinar agora"
+    }
+  },
+  "plans": {
+    "pageTitle": "Planos",
+    "heading": "Escolha o plano ideal",
+    "subheading": "Preços transparentes. Cancele quando quiser.",
+    "monthly": "Mensal",
+    "annual": "Anual",
+    "save": "2 meses grátis",
+    "perMonth": "/mês",
+    "mostPopular": "Mais popular",
+    "choose": "Escolher plano",
+    "current": "Plano atual",
+    "billedMonthly": "Cobrado mensalmente",
+    "billedAnnually": "Cobrado {{total}} por ano",
+    "comparison": "Comparativo de recursos",
+    "feature": "Recurso",
+    "tiers": {
+      "basico": "Básico",
+      "pro": "Pro",
+      "premium": "Premium"
+    },
+    "cycles": {
+      "monthly": "Mensal",
+      "annual": "Anual"
+    },
+    "tagline": {
+      "basico": "Para começar",
+      "pro": "Para crescer",
+      "premium": "Para escalar"
+    },
+    "benefits": {
+      "contentLibrary": "Biblioteca de conteúdo completa",
+      "community": "Acesso à comunidade",
+      "monthlyNewsletter": "Newsletter mensal",
+      "mobileAccess": "Acesso pelo app",
+      "everythingBasico": "Tudo do Básico",
+      "liveLessons": "Aulas ao vivo",
+      "downloads": "Downloads exclusivos",
+      "prioritySupport": "Suporte prioritário",
+      "certificates": "Certificados",
+      "everythingPro": "Tudo do Pro",
+      "oneOnOne": "Mentoria individual",
+      "exclusiveEvents": "Eventos exclusivos",
+      "earlyAccess": "Acesso antecipado",
+      "accountManager": "Gerente de conta",
+      "apiAccess": "Acesso à API"
+    }
+  },
+  "content": {
+    "pageTitle": "Conteúdo",
+    "heading": "Conteúdo exclusivo para membros",
+    "subheading": "Uma amostra do que espera por você. Assine para desbloquear tudo.",
+    "kinds": {
+      "article": "Artigo",
+      "lesson": "Aula",
+      "download": "Download"
+    },
+    "kindsPlural": {
+      "all": "Tudo",
+      "article": "Artigos",
+      "lesson": "Aulas",
+      "download": "Downloads"
+    },
+    "unlocked": "Liberado",
+    "requiresPlan": "Requer plano {{plan}}",
+    "unlockTitle": "Desbloqueie tudo",
+    "unlockDesc": "Assine um plano e tenha acesso completo à biblioteca.",
+    "unlockCta": "Ver planos"
+  },
+  "subscribe": {
+    "pageTitle": "Assinar",
+    "heading": "Assine em poucos passos",
+    "subheading": "Escolha o plano, preencha seus dados e pronto.",
+    "steps": {
+      "plan": "Plano",
+      "details": "Dados",
+      "payment": "Pagamento",
+      "welcome": "Boas-vindas"
+    },
+    "continue": "Continuar",
+    "back": "Voltar",
+    "confirm": "Confirmar e pagar {{amount}}",
+    "fields": {
+      "name": "Nome completo",
+      "namePlaceholder": "Seu nome",
+      "email": "E-mail",
+      "document": "CPF/CNPJ",
+      "cardName": "Nome no cartão",
+      "cardNumber": "Número do cartão",
+      "expiry": "Validade",
+      "cvc": "CVC"
+    },
+    "errors": {
+      "name": "Informe seu nome.",
+      "email": "Informe seu e-mail.",
+      "emailInvalid": "E-mail inválido.",
+      "document": "Informe seu documento."
+    },
+    "pixHint": "Escaneie o QR Code para pagar via Pix (demonstração).",
+    "boletoHint": "Geraríamos um boleto aqui (demonstração).",
+    "successToast": "Assinatura confirmada!",
+    "welcomeTitle": "Bem-vindo aos membros!",
+    "welcomeDesc": "Sua assinatura {{plan}} está ativa. Aproveite o conteúdo exclusivo.",
+    "summary": {
+      "plan": "Plano",
+      "cycle": "Ciclo",
+      "total": "Total"
+    },
+    "exploreContent": "Explorar conteúdo",
+    "backHome": "Voltar ao início"
+  },
+  "about": {
+    "pageTitle": "Sobre",
+    "heading": "Nascemos para criadores",
+    "subheading": "Ajudamos pessoas e negócios a viver de receita recorrente.",
+    "story": "Começamos como uma pequena comunidade e crescemos ao perceber que faltava uma plataforma simples para gerenciar assinaturas, membros e conteúdo em um só lugar. Hoje, milhares de criadores confiam na Membros para construir relacionamentos duradouros com seus assinantes.",
+    "values": {
+      "quality": { "title": "Qualidade primeiro", "desc": "Conteúdo e experiência impecáveis para seus membros." },
+      "community": { "title": "Comunidade", "desc": "Acreditamos no poder das pessoas reunidas." },
+      "consistency": { "title": "Consistência", "desc": "Receita recorrente construída com entregas regulares." }
+    },
+    "teamTitle": "Quem faz acontecer",
+    "team": {
+      "ceo": { "name": "Helena Dias", "role": "CEO & Cofundadora" },
+      "cpo": { "name": "Marcelo Rocha", "role": "Produto" },
+      "editor": { "name": "Bianca Nunes", "role": "Conteúdo" }
+    },
+    "cta": "Comece sua assinatura"
+  },
+  "contact": {
+    "pageTitle": "Contato",
+    "heading": "Fale com a gente",
+    "subheading": "Tire dúvidas sobre planos, conteúdo ou parcerias.",
+    "channels": {
+      "email": "E-mail",
+      "chat": "Chat ao vivo",
+      "help": "Central de ajuda"
+    },
+    "fields": {
+      "name": "Nome",
+      "namePlaceholder": "Seu nome",
+      "email": "E-mail",
+      "message": "Mensagem",
+      "messagePlaceholder": "Como podemos ajudar?"
+    },
+    "errors": {
+      "name": "Informe seu nome.",
+      "email": "Informe seu e-mail.",
+      "emailInvalid": "E-mail inválido.",
+      "message": "Escreva uma mensagem.",
+      "messageShort": "Mensagem muito curta."
+    },
+    "send": "Enviar mensagem",
+    "success": "Mensagem enviada! Responderemos em breve."
+  },
+  "dashboard": {
+    "title": "Painel",
+    "subtitle": "Visão geral das suas assinaturas e receita.",
+    "vsLastMonth": "vs. mês anterior",
+    "kpis": {
+      "mrr": "MRR",
+      "activeSubscribers": "Assinantes ativos",
+      "churn": "Churn",
+      "newThisMonth": "Novos no mês",
+      "trialsHint": "{{count}} em trial",
+      "churnHint": "Taxa de cancelamento",
+      "arrHint": "ARR de {{arr}}"
+    },
+    "mrrChart": { "title": "MRR no período", "subtitle": "Receita recorrente mensal (12 meses)" },
+    "revenueByPlan": { "title": "Receita por plano", "subtitle": "Distribuição do MRR ativo" },
+    "churnChart": { "title": "Churn", "subtitle": "Cancelamentos por mês" },
+    "recent": { "title": "Assinantes recentes" },
+    "upcoming": { "title": "Cobranças próximas" }
+  },
+  "subscribers": {
+    "title": "Assinantes",
+    "subtitle": "Gerencie membros, status e ciclo de vida.",
+    "searchPlaceholder": "Buscar por nome ou e-mail",
+    "statusChanged": "Status alterado para {{status}}.",
+    "columns": {
+      "subscriber": "Assinante",
+      "plan": "Plano",
+      "status": "Status",
+      "nextCharge": "Próxima cobrança",
+      "ltv": "LTV"
+    },
+    "statuses": {
+      "ativo": "Ativo",
+      "trial": "Trial",
+      "cancelado": "Cancelado",
+      "inadimplente": "Inadimplente"
+    },
+    "filters": {
+      "allPlans": "Todos os planos",
+      "allStatuses": "Todos os status"
+    },
+    "emptyTitle": "Nenhum assinante",
+    "emptyDesc": "Ajuste os filtros para ver resultados.",
+    "detail": {
+      "title": "Ficha do assinante",
+      "subscription": "Assinatura",
+      "plan": "Plano",
+      "mrr": "MRR",
+      "started": "Início",
+      "nextCharge": "Próxima cobrança",
+      "ltv": "LTV",
+      "invoices": "Faturas",
+      "noInvoices": "Sem faturas ainda."
+    },
+    "actions": {
+      "activate": "Ativar",
+      "cancel": "Cancelar"
+    }
+  },
+  "plansAdmin": {
+    "title": "Planos",
+    "subtitle": "{{count}} planos ativos",
+    "active": "Ativo",
+    "archived": "Arquivado",
+    "annual": "{{price}} no plano anual",
+    "archive": "Arquivar",
+    "activate": "Ativar",
+    "archivedToast": "Plano arquivado.",
+    "activatedToast": "Plano ativado.",
+    "savedToast": "Plano salvo.",
+    "editTitle": "Editar {{name}}",
+    "fields": {
+      "name": "Nome do plano",
+      "priceMonthly": "Preço mensal",
+      "priceAnnual": "Preço anual"
+    },
+    "errors": {
+      "name": "Informe o nome.",
+      "price": "Informe um preço válido."
+    }
+  },
+  "invoices": {
+    "title": "Faturas",
+    "subtitle": "Cobranças, pagamentos e reprocessamentos.",
+    "searchPlaceholder": "Buscar por número ou assinante",
+    "retry": "Reprocessar",
+    "retryFull": "Reprocessar pagamento",
+    "retrySuccess": "Fatura {{number}} reprocessada com sucesso!",
+    "exported": "Faturas exportadas.",
+    "kpis": {
+      "collected": "Arrecadado",
+      "failed": "Em falha",
+      "failedCount": "{{count}} faturas",
+      "pending": "Pendentes"
+    },
+    "columns": {
+      "number": "Número",
+      "subscriber": "Assinante",
+      "method": "Método",
+      "date": "Data",
+      "status": "Status",
+      "amount": "Valor",
+      "actions": "Ações"
+    },
+    "statuses": {
+      "paga": "Paga",
+      "falhou": "Falhou",
+      "pendente": "Pendente"
+    },
+    "methods": {
+      "credit-card": "Cartão",
+      "pix": "Pix",
+      "boleto": "Boleto"
+    },
+    "filters": {
+      "allStatuses": "Todos os status",
+      "allPeriods": "Todo período",
+      "last30": "Últimos 30 dias",
+      "last90": "Últimos 90 dias",
+      "last12m": "Últimos 12 meses"
+    },
+    "emptyTitle": "Nenhuma fatura",
+    "emptyDesc": "Ajuste os filtros para ver resultados.",
+    "detail": {
+      "title": "Detalhe da fatura",
+      "subscriber": "Assinante",
+      "plan": "Plano",
+      "method": "Método",
+      "date": "Data"
+    }
+  },
+  "contentAdmin": {
+    "title": "Conteúdo",
+    "subtitle": "{{count}} itens na biblioteca",
+    "add": "Novo conteúdo",
+    "addTitle": "Adicionar conteúdo",
+    "addedToast": "Conteúdo adicionado.",
+    "toggled": "Visibilidade atualizada.",
+    "columns": {
+      "title": "Título",
+      "kind": "Tipo",
+      "requiredPlan": "Plano mínimo",
+      "published": "Publicado",
+      "date": "Data"
+    },
+    "fields": {
+      "title": "Título",
+      "excerpt": "Resumo",
+      "kind": "Tipo",
+      "requiredPlan": "Plano mínimo"
+    },
+    "errors": {
+      "title": "Informe o título.",
+      "excerpt": "Informe um resumo."
+    }
+  },
+  "reports": {
+    "title": "Relatórios",
+    "subtitle": "MRR, churn e retenção por cohort.",
+    "churnRate": "Taxa de churn",
+    "kpis": {
+      "arr": "ARR",
+      "avgLtv": "LTV médio",
+      "churn": "Churn",
+      "active": "Ativos"
+    },
+    "mrrTitle": "MRR por mês",
+    "mrrSubtitle": "Evolução da receita recorrente",
+    "churnTitle": "Churn",
+    "churnSubtitle": "Cancelamentos por mês",
+    "newSubsTitle": "Novos assinantes",
+    "newSubsSubtitle": "Aquisição por mês",
+    "distributionTitle": "Distribuição por status",
+    "distributionSubtitle": "Assinantes por estado",
+    "revenueByPlanTitle": "Receita por plano",
+    "plan": "Plano",
+    "mrr": "MRR",
+    "share": "Participação",
+    "cohortTitle": "Retenção por cohort",
+    "cohortSubtitle": "% de assinantes ativos por mês desde a entrada",
+    "cohort": "Cohort",
+    "size": "Tamanho",
+    "month": "M{{n}}"
+  },
+  "settings": {
+    "title": "Configurações",
+    "subtitle": "Gerencie perfil, cobrança, planos e notificações.",
+    "savedToast": "Alterações salvas.",
+    "darkMode": "Modo escuro",
+    "tabs": {
+      "profile": "Perfil",
+      "billing": "Cobrança",
+      "plans": "Planos",
+      "notifications": "Notificações"
+    },
+    "profile": {
+      "name": "Nome",
+      "email": "E-mail",
+      "role": "Função"
+    },
+    "billing": {
+      "gateway": "Gateway de pagamento",
+      "connected": "Conectado",
+      "payout": "Conta de recebimento",
+      "autoRetry": "Reprocessar pagamentos com falha automaticamente"
+    },
+    "plans": {
+      "benefits": "benefícios",
+      "hint": "Edite planos na página Planos do painel."
+    },
+    "notifications": {
+      "newSub": { "title": "Novo assinante", "desc": "Receba aviso a cada nova assinatura." },
+      "failedPayment": { "title": "Pagamento com falha", "desc": "Seja avisado quando uma cobrança falhar." },
+      "churnAlert": { "title": "Alerta de churn", "desc": "Resumo de cancelamentos semanais." },
+      "weekly": { "title": "Resumo semanal", "desc": "MRR, churn e novos membros por e-mail." }
+    }
+  },
+  "notFound": {
+    "title": "Página não encontrada",
+    "desc": "A página que você procura não existe ou foi movida.",
+    "home": "Ir para o início",
+    "dashboard": "Ir para o painel"
+  }
+}

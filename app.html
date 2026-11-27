@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Painel — Assinaturas — Membros &amp; Recorrência</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="https://cdn.jsdelivr.net/npm/apexcharts@3.49.1/dist/apexcharts.min.js"></script>
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/mb.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="app" data-guard="true">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    let charts = [];
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon, fmt = UI.fmt;
+      const st = MB.get();
+      const m = Query.dashboardMetrics(st.subscribers, st.subscriptions);
+      const recent = [...st.subscribers].sort((a, b) => +new Date(b.startedAt) - +new Date(a.startedAt)).slice(0, 5);
+      const upcoming = Query.sortSubscribersByNextCharge(st.subscribers.filter((s) => s.status === 'ativo' || s.status === 'trial')).slice(0, 5);
+
+      const kpis =
+        UI.kpiCard({ title: t('dashboard.kpis.activeSubscribers'), value: UI.fmtNumber(m.activeSubscribers), icon: 'users', accent: 'success', trend: 'up', trendValue: UI.fmtPercent(m.activeTrend, true), hint: t('dashboard.kpis.trialsHint', { count: m.trials }) }) +
+        UI.kpiCard({ title: t('dashboard.kpis.churn'), value: UI.fmtPercent(m.churnRate), icon: 'trending-down', accent: m.churnTrend <= 0 ? 'success' : 'error', trend: m.churnTrend <= 0 ? 'up' : 'down', trendValue: UI.fmtPercent(m.churnTrend, true), hint: t('dashboard.kpis.churnHint') }) +
+        UI.kpiCard({ title: t('dashboard.kpis.newThisMonth'), value: UI.fmtNumber(m.newThisMonth), icon: 'gift', accent: 'brand', hint: t('dashboard.kpis.arrHint', { arr: fmt(m.arr) }) });
+
+      const recentList = recent.map((s) =>
+        '<li class="flex items-center gap-3">' + UI.avatar(s.name, 'sm') + '<div class="min-w-0 flex-1"><p class="truncate text-sm font-medium text-heading">' + s.name + '</p><p class="truncate text-xs text-muted">' + Data.planById(s.plan).name + '</p></div>' + UI.statusPill(s.status) + '</li>'
+      ).join('');
+
+      const upcomingList = upcoming.map((s) =>
+        '<li class="flex items-center gap-3"><span class="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-50 text-brand-500 dark:bg-brand-500/15">' + icon('credit-card', { size: 16 }) + '</span><div class="min-w-0 flex-1"><p class="truncate text-sm font-medium text-heading">' + s.name + '</p><p class="truncate text-xs text-muted">' + UI.fmtDate(s.nextCharge) + '</p></div><span class="text-sm font-medium tabular-nums text-heading">' + fmt(s.cycle === 'annual' ? Data.planById(s.plan).priceAnnual : Data.planById(s.plan).priceMonthly) + '</span></li>'
+      ).join('');
+
+      document.getElementById('page').innerHTML =
+        UI.pageHeader({ title: t('dashboard.title'), subtitle: t('dashboard.subtitle'), crumbs: [{ label: t('appNav.dashboard') }] }) +
+        '<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">' +
+        '<div class="sm:col-span-2 xl:col-span-1">' + UI.mrrStat({ value: m.mrr, trend: m.mrrTrend }) + '</div>' + kpis + '</div>' +
+        '<div class="mt-6 grid gap-6 lg:grid-cols-3">' +
+        '<div class="surface-card rounded-2xl border p-6 lg:col-span-2"><div class="mb-4"><h3 class="font-semibold text-heading">' + t('dashboard.mrrChart.title') + '</h3><p class="text-sm text-muted">' + t('dashboard.mrrChart.subtitle') + '</p></div><div id="chart-mrr"></div></div>' +
+        '<div class="surface-card rounded-2xl border p-6"><h3 class="font-semibold text-heading">' + t('dashboard.revenueByPlan.title') + '</h3><p class="text-sm text-muted">' + t('dashboard.revenueByPlan.subtitle') + '</p><div id="chart-byplan"></div></div>' +
+        '</div>' +
+        '<div class="mt-6 grid gap-6 lg:grid-cols-3">' +
+        '<div class="surface-card rounded-2xl border p-6"><h3 class="font-semibold text-heading">' + t('dashboard.churnChart.title') + '</h3><p class="text-sm text-muted">' + t('dashboard.churnChart.subtitle') + '</p><div class="mt-2" id="chart-churn"></div></div>' +
+        '<div class="surface-card rounded-2xl border p-6"><div class="mb-4 flex items-center justify-between"><h3 class="font-semibold text-heading">' + t('dashboard.recent.title') + '</h3><a href="app-assinantes.html" class="text-sm font-medium text-brand-600 hover:text-brand-700 dark:text-brand-400">' + t('common.viewAll') + '</a></div><ul class="space-y-4">' + recentList + '</ul></div>' +
+        '<div class="surface-card rounded-2xl border p-6"><div class="mb-4 flex items-center justify-between"><h3 class="font-semibold text-heading">' + t('dashboard.upcoming.title') + '</h3><a href="app-faturas.html" class="text-sm font-medium text-brand-600 hover:text-brand-700 dark:text-brand-400">' + t('common.viewAll') + '</a></div><ul class="space-y-4">' + upcomingList + '</ul></div>' +
+        '</div>';
+
+      renderCharts();
+    };
+
+    function renderCharts() {
+      if (typeof ApexCharts === 'undefined') return;
+      charts.forEach((c) => c.destroy());
+      charts = [];
+      const t = UI.t, fmt = UI.fmt;
+      const st = MB.get();
+      const dark = UIState.get().darkMode;
+      const baseText = dark ? '#98a2b3' : '#667085';
+      const grid = dark ? '#1f2937' : '#e4e7ec';
+      const common = {
+        chart: { fontFamily: 'Outfit, sans-serif', toolbar: { show: false }, foreColor: baseText },
+        grid: { borderColor: grid, strokeDashArray: 3 },
+        dataLabels: { enabled: false },
+        tooltip: { theme: dark ? 'dark' : 'light' },
+      };
+      const mrr = Query.mrrSeries(), churn = Query.churnSeries(), byPlan = Query.revenueByPlan(st.subscriptions);
+
+      const mrrEl = document.getElementById('chart-mrr');
+      if (mrrEl) {
+        const c = new ApexCharts(mrrEl, Object.assign({}, common, {
+          chart: Object.assign({}, common.chart, { type: 'area', height: 300 }),
+          series: [{ name: t('dashboard.kpis.mrr'), data: mrr.map((p) => p.value) }],
+          xaxis: { categories: mrr.map((p) => p.label) },
+          yaxis: { labels: { formatter: (v) => UI.fmtCompact(v) } },
+          stroke: { curve: 'smooth', width: 2 },
+          fill: { type: 'gradient', gradient: { opacityFrom: 0.35, opacityTo: 0 } },
+          tooltip: Object.assign({}, common.tooltip, { y: { formatter: (v) => fmt(v) } }),
+          colors: ['#465fff'],
+        }));
+        c.render();
+        charts.push(c);
+      }
+
+      const byPlanEl = document.getElementById('chart-byplan');
+      if (byPlanEl) {
+        const c = new ApexCharts(byPlanEl, Object.assign({}, common, {
+          chart: Object.assign({}, common.chart, { type: 'donut', height: 300 }),
+          series: byPlan.map((r) => r.value),
+          labels: byPlan.map((r) => Data.planById(r.plan).name),
+          colors: ['#465fff', '#12b76a', '#f79009'],
+          legend: { position: 'bottom' },
+          tooltip: Object.assign({}, common.tooltip, { y: { formatter: (v) => fmt(v) } }),
+          plotOptions: { pie: { donut: { size: '68%' } } },
+        }));
+        c.render();
+        charts.push(c);
+      }
+
+      const churnEl = document.getElementById('chart-churn');
+      if (churnEl) {
+        const c = new ApexCharts(churnEl, Object.assign({}, common, {
+          chart: Object.assign({}, common.chart, { type: 'bar', height: 240 }),
+          series: [{ name: t('dashboard.churnChart.title'), data: churn.map((p) => p.value) }],
+          xaxis: { categories: churn.map((p) => p.label) },
+          yaxis: { labels: { formatter: (v) => UI.fmtPercent(v) } },
+          plotOptions: { bar: { columnWidth: '50%', borderRadius: 3 } },
+          colors: ['#f04438'],
+        }));
+        c.render();
+        charts.push(c);
+      }
+    }
+
+    window.onThemeChange = renderCharts;
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

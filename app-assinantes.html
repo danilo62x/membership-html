@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Assinantes — Assinaturas — Membros &amp; Recorrência</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/mb.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="app" data-guard="true">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    const selectCls = 'h-10 rounded-lg border border-themed bg-transparent px-3 text-sm text-body outline-none focus:border-brand-300 focus-ring';
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon, fmt = UI.fmt;
+      const st = MB.get();
+      const f = st.subscriberFilters;
+      const filtered = Query.filterSubscribers(st.subscribers, f);
+
+      const planOpts = ['', 'basico', 'pro', 'premium'].map((p) =>
+        '<option value="' + p + '" ' + (f.plan === p ? 'selected' : '') + '>' + (p ? t('plans.tiers.' + p) : t('subscribers.filters.allPlans')) + '</option>'
+      ).join('');
+      const statusOpts = ['', 'ativo', 'trial', 'cancelado', 'inadimplente'].map((s) =>
+        '<option value="' + s + '" ' + (f.status === s ? 'selected' : '') + '>' + (s ? t('subscribers.statuses.' + s) : t('subscribers.filters.allStatuses')) + '</option>'
+      ).join('');
+
+      const search = '<div class="relative flex-1 sm:max-w-xs"><span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">' + icon('search', { size: 16 }) + '</span><input data-q value="' + (f.query || '') + '" placeholder="' + t('subscribers.searchPlaceholder') + '" class="h-10 w-full rounded-lg border border-themed bg-transparent pl-9 pr-3 text-sm text-body outline-none focus:border-brand-300 focus-ring"/></div>';
+      const filters = UI.filterBar(search + '<select data-plan class="' + selectCls + '">' + planOpts + '</select><select data-status class="' + selectCls + '">' + statusOpts + '</select>');
+
+      const table = UI.dataTable({
+        id: 'tbl-subs',
+        searchable: false,
+        rows: filtered,
+        pageSize: 8,
+        columns: [
+          { key: 'name', header: t('subscribers.columns.subscriber'), render: (s) => '<div class="flex items-center gap-3">' + UI.avatar(s.name, 'sm') + '<div><p class="font-medium text-heading">' + s.name + '</p><p class="text-xs text-muted">' + s.email + '</p></div></div>' },
+          { key: 'plan', header: t('subscribers.columns.plan'), render: (s) => Data.planById(s.plan).name },
+          { key: 'status', header: t('subscribers.columns.status'), render: (s) => UI.statusPill(s.status) },
+          { key: 'nextCharge', header: t('subscribers.columns.nextCharge'), render: (s) => UI.fmtDate(s.nextCharge) },
+          { key: 'ltv', header: t('subscribers.columns.ltv'), render: (s) => '<span class="font-medium tabular-nums text-heading">' + fmt(s.ltv) + '</span>' },
+          { key: '', header: '', sortable: false, render: (s) => '<button type="button" data-view="' + s.id + '" class="text-sm font-medium text-brand-600 hover:text-brand-700 dark:text-brand-400">' + t('common.viewAll') + '</button>' },
+        ],
+      });
+
+      document.getElementById('page').innerHTML =
+        UI.pageHeader({ title: t('subscribers.title'), subtitle: t('subscribers.subtitle'), crumbs: [{ label: t('appNav.dashboard'), href: 'app.html' }, { label: t('subscribers.title') }] }) +
+        filters + table +
+        UI.drawer('drw-sub', {});
+
+      UI.renderTable('tbl-subs');
+      wire();
+    };
+
+    function wire() {
+      const q = document.querySelector('[data-q]');
+      if (q) q.addEventListener('input', () => { MB.setSubscriberFilters({ query: q.value }); rerenderTable(q); });
+      const plan = document.querySelector('[data-plan]');
+      if (plan) plan.addEventListener('change', () => { MB.setSubscriberFilters({ plan: plan.value }); window.renderPage(); });
+      const status = document.querySelector('[data-status]');
+      if (status) status.addEventListener('change', () => { MB.setSubscriberFilters({ status: status.value }); window.renderPage(); });
+      document.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => openDetail(b.getAttribute('data-view'))));
+    }
+
+    // Live filter without losing focus: just re-render the table rows for the query.
+    function rerenderTable(q) {
+      const st = MB.get();
+      const filtered = Query.filterSubscribers(st.subscribers, st.subscriberFilters);
+      const cfg = window.UI;
+      // simplest: full re-render then restore focus
+      window.renderPage();
+      const input = document.querySelector('[data-q]');
+      if (input) { input.focus(); const v = input.value; input.setSelectionRange(v.length, v.length); }
+    }
+
+    function openDetail(id) {
+      const t = UI.t, fmt = UI.fmt;
+      const st = MB.get();
+      const s = st.subscribers.find((x) => x.id === id);
+      if (!s) return;
+      const sub = Query.subscriptionForSubscriber(st.subscriptions, id);
+      const invoices = Query.invoicesForSubscriber(st.invoices, id);
+      const row = (label, value) => '<div class="flex items-center justify-between py-2 text-sm"><span class="text-muted">' + label + '</span><span class="font-medium text-heading">' + value + '</span></div>';
+      const invList = invoices.length
+        ? invoices.map((inv) => '<li class="flex items-center justify-between py-2 text-sm"><div><p class="font-medium text-heading">' + inv.number + '</p><p class="text-xs text-muted">' + UI.fmtDate(inv.date) + '</p></div><div class="flex items-center gap-3">' + UI.invoiceStatusPill(inv.status) + '<span class="font-medium tabular-nums text-heading">' + fmt(inv.amount) + '</span></div></li>').join('')
+        : '<p class="py-3 text-sm text-muted">' + t('subscribers.detail.noInvoices') + '</p>';
+
+      const toggleAction = s.status === 'cancelado' || s.status === 'inadimplente'
+        ? '<button type="button" data-set-status="ativo" class="h-10 rounded-lg bg-brand-500 px-4 text-sm font-medium text-white hover:bg-brand-600">' + t('subscribers.actions.activate') + '</button>'
+        : '<button type="button" data-set-status="cancelado" class="h-10 rounded-lg border border-themed px-4 text-sm font-medium text-error-600 hover:bg-error-50 dark:hover:bg-error-500/10">' + t('subscribers.actions.cancel') + '</button>';
+
+      const body =
+        '<div class="flex items-center gap-3">' + UI.avatar(s.name, 'lg') + '<div><p class="text-lg font-semibold text-heading">' + s.name + '</p><p class="text-sm text-muted">' + s.email + '</p><div class="mt-1">' + UI.statusPill(s.status) + '</div></div></div>' +
+        '<div class="mt-6 rounded-xl border border-themed p-4"><p class="mb-1 text-sm font-semibold text-heading">' + t('subscribers.detail.subscription') + '</p>' +
+        row(t('subscribers.detail.plan'), Data.planById(s.plan).name + ' · ' + t('plans.cycles.' + s.cycle)) +
+        row(t('subscribers.detail.mrr'), fmt(sub ? sub.mrr : 0)) +
+        row(t('subscribers.detail.started'), UI.fmtDate(s.startedAt)) +
+        row(t('subscribers.detail.nextCharge'), UI.fmtDate(s.nextCharge)) +
+        row(t('subscribers.detail.ltv'), fmt(s.ltv)) + '</div>' +
+        '<div class="mt-6"><p class="mb-1 text-sm font-semibold text-heading">' + t('subscribers.detail.invoices') + '</p><ul class="divide-themed">' + invList + '</ul></div>' +
+        '<div class="mt-6">' + toggleAction + '</div>';
+
+      const drw = document.getElementById('drw-sub');
+      drw.querySelector('[data-drawer-body]').innerHTML = body;
+      drw.querySelector('h2').textContent = t('subscribers.detail.title');
+      drw.querySelectorAll('[data-set-status]').forEach((b) => b.addEventListener('click', () => {
+        const ns = b.getAttribute('data-set-status');
+        MB.setSubscriberStatus(id, ns);
+        UI.notify(t('subscribers.statusChanged', { status: t('subscribers.statuses.' + ns) }), 'success');
+        UI.closeDrawer('drw-sub');
+        window.renderPage();
+      }));
+      UI.openDrawer('drw-sub');
+    }
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

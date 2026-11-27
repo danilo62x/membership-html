@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Planos — Assinaturas — Membros &amp; Recorrência</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/mb.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="public">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    const MATRIX = [
+      { key: 'contentLibrary', tiers: ['basico', 'pro', 'premium'] },
+      { key: 'community', tiers: ['basico', 'pro', 'premium'] },
+      { key: 'mobileAccess', tiers: ['basico', 'pro', 'premium'] },
+      { key: 'liveLessons', tiers: ['pro', 'premium'] },
+      { key: 'downloads', tiers: ['pro', 'premium'] },
+      { key: 'certificates', tiers: ['pro', 'premium'] },
+      { key: 'prioritySupport', tiers: ['pro', 'premium'] },
+      { key: 'oneOnOne', tiers: ['premium'] },
+      { key: 'exclusiveEvents', tiers: ['premium'] },
+      { key: 'earlyAccess', tiers: ['premium'] },
+      { key: 'apiAccess', tiers: ['premium'] },
+    ];
+    const TIERS = ['basico', 'pro', 'premium'];
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon, fmt = UI.fmt;
+      const cycle = MB.getCheckout().cycle;
+      const plans = MB.get().plans.filter((p) => p.active);
+
+      const priceFor = (tier) => {
+        const p = plans.find((x) => x.id === tier);
+        if (!p) return '—';
+        return fmt(cycle === 'annual' ? p.priceAnnual / 12 : p.priceMonthly);
+      };
+
+      const cards = plans.map((p) => UI.planCard(p, cycle, { href: 'assinar.html' })).join('');
+
+      const head =
+        '<tr class="border-b border-themed"><th class="px-5 py-4 font-medium text-muted">' + t('plans.feature') + '</th>' +
+        TIERS.map((tier) => '<th class="px-5 py-4 text-center font-semibold text-heading">' + t('plans.tiers.' + tier) + '<span class="block text-xs font-normal text-muted">' + priceFor(tier) + t('plans.perMonth') + '</span></th>').join('') +
+        '</tr>';
+      const rows = MATRIX.map((row) =>
+        '<tr class="border-b border-themed last:border-0"><td class="px-5 py-3 text-body">' + t('plans.benefits.' + row.key) + '</td>' +
+        TIERS.map((tier) =>
+          '<td class="px-5 py-3 text-center">' +
+          (row.tiers.includes(tier)
+            ? icon('check', { size: 18, strokeWidth: 2.5, className: 'mx-auto text-success-500' })
+            : icon('minus', { size: 16, className: 'mx-auto text-gray-300 dark:text-gray-600' })) +
+          '</td>'
+        ).join('') + '</tr>'
+      ).join('');
+
+      document.getElementById('tx-main').innerHTML =
+        '<div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">' +
+        '<div class="mx-auto max-w-2xl text-center"><h1 class="text-4xl font-bold text-heading">' + t('plans.heading') + '</h1><p class="mt-4 text-muted">' + t('plans.subheading') + '</p></div>' +
+        '<div class="mt-8">' + UI.pricingToggle(cycle) + '</div>' +
+        '<div class="mt-10 grid gap-6 lg:grid-cols-3">' + cards + '</div>' +
+        '<div class="mt-16"><h2 class="text-center text-2xl font-bold text-heading">' + t('plans.comparison') + '</h2>' +
+        '<div class="surface-card mt-8 overflow-hidden rounded-2xl border"><div class="overflow-x-auto"><table class="w-full text-left text-sm"><thead>' + head + '</thead><tbody>' + rows + '</tbody></table></div></div></div>' +
+        '</div>';
+    };
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

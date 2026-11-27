@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Relatórios — Assinaturas — Membros &amp; Recorrência</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="https://cdn.jsdelivr.net/npm/apexcharts@3.49.1/dist/apexcharts.min.js"></script>
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/mb.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="app" data-guard="true">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    let charts = [];
+    const STATUS_COLOR = { ativo: '#12b76a', trial: '#465fff', inadimplente: '#f04438', cancelado: '#98a2b3' };
+
+    window.renderPage = function () {
+      const t = UI.t, fmt = UI.fmt;
+      const st = MB.get();
+      const m = Query.dashboardMetrics(st.subscribers, st.subscriptions);
+      const byPlan = Query.revenueByPlan(st.subscriptions);
+      const cohort = Query.cohortRetention();
+      const totalMrr = byPlan.reduce((s, r) => s + r.value, 0) || 1;
+
+      const kpis =
+        UI.kpiCard({ title: t('reports.kpis.arr'), value: UI.fmtCompact(m.arr), icon: 'dollar', accent: 'brand' }) +
+        UI.kpiCard({ title: t('reports.kpis.avgLtv'), value: fmt(m.avgLtv), icon: 'award', accent: 'success' }) +
+        UI.kpiCard({ title: t('reports.kpis.churn'), value: UI.fmtPercent(m.churnRate), icon: 'trending-down', accent: 'error' }) +
+        UI.kpiCard({ title: t('reports.kpis.active'), value: UI.fmtNumber(m.activeSubscribers), icon: 'users', accent: 'info' });
+
+      // revenue by plan table
+      const planRows = byPlan.map((r) =>
+        '<tr class="border-b border-themed last:border-0"><td class="px-5 py-3 font-medium text-heading">' + Data.planById(r.plan).name + '</td><td class="px-5 py-3 text-right tabular-nums text-body">' + fmt(r.value) + '</td><td class="px-5 py-3 text-right tabular-nums text-muted">' + UI.fmtPercent((r.value / totalMrr) * 100) + '</td></tr>'
+      ).join('');
+
+      // cohort retention heatmap table
+      const maxLen = Math.max.apply(null, cohort.map((c) => c.retention.length));
+      const cohortHead = '<tr class="border-b border-themed"><th class="px-4 py-3 text-left font-medium text-muted">' + t('reports.cohort') + '</th><th class="px-4 py-3 text-right font-medium text-muted">' + t('reports.size') + '</th>' +
+        Array.from({ length: maxLen }, (_, i) => '<th class="px-4 py-3 text-center font-medium text-muted">' + t('reports.month', { n: i }) + '</th>').join('') + '</tr>';
+      const cohortRows = cohort.map((c) => {
+        const cells = Array.from({ length: maxLen }, (_, i) => {
+          const v = c.retention[i];
+          if (v == null) return '<td class="px-4 py-3"></td>';
+          const op = Math.max(0.12, v / 100);
+          return '<td class="px-4 py-3 text-center"><span class="inline-flex h-8 w-12 items-center justify-center rounded text-xs font-medium" style="background-color:rgba(70,95,255,' + op.toFixed(2) + ');color:' + (v > 55 ? '#fff' : 'var(--tx-text)') + '">' + v + '%</span></td>';
+        }).join('');
+        return '<tr class="border-b border-themed last:border-0"><td class="px-4 py-3 font-medium text-heading">' + c.cohort + '</td><td class="px-4 py-3 text-right tabular-nums text-body">' + c.size + '</td>' + cells + '</tr>';
+      }).join('');
+
+      document.getElementById('page').innerHTML =
+        UI.pageHeader({ title: t('reports.title'), subtitle: t('reports.subtitle'), crumbs: [{ label: t('appNav.dashboard'), href: 'app.html' }, { label: t('reports.title') }] }) +
+        '<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">' + kpis + '</div>' +
+        '<div class="mt-6 grid gap-6 lg:grid-cols-2">' +
+        '<div class="surface-card rounded-2xl border p-6"><h3 class="font-semibold text-heading">' + t('reports.mrrTitle') + '</h3><p class="text-sm text-muted">' + t('reports.mrrSubtitle') + '</p><div id="chart-mrr"></div></div>' +
+        '<div class="surface-card rounded-2xl border p-6"><h3 class="font-semibold text-heading">' + t('reports.churnTitle') + '</h3><p class="text-sm text-muted">' + t('reports.churnSubtitle') + '</p><div id="chart-churn"></div></div>' +
+        '<div class="surface-card rounded-2xl border p-6"><h3 class="font-semibold text-heading">' + t('reports.newSubsTitle') + '</h3><p class="text-sm text-muted">' + t('reports.newSubsSubtitle') + '</p><div id="chart-newsubs"></div></div>' +
+        '<div class="surface-card rounded-2xl border p-6"><h3 class="font-semibold text-heading">' + t('reports.distributionTitle') + '</h3><p class="text-sm text-muted">' + t('reports.distributionSubtitle') + '</p><div id="chart-dist"></div></div>' +
+        '</div>' +
+        '<div class="mt-6 grid gap-6 lg:grid-cols-3">' +
+        '<div class="surface-card overflow-hidden rounded-2xl border lg:col-span-1"><div class="border-b border-themed px-5 py-4"><h3 class="font-semibold text-heading">' + t('reports.revenueByPlanTitle') + '</h3></div><table class="w-full text-sm"><thead><tr class="border-b border-themed bg-gray-50/50 dark:bg-gray-900/30"><th class="px-5 py-3 text-left font-medium text-muted">' + t('reports.plan') + '</th><th class="px-5 py-3 text-right font-medium text-muted">' + t('reports.mrr') + '</th><th class="px-5 py-3 text-right font-medium text-muted">' + t('reports.share') + '</th></tr></thead><tbody>' + planRows + '</tbody></table></div>' +
+        '<div class="surface-card overflow-hidden rounded-2xl border lg:col-span-2"><div class="border-b border-themed px-5 py-4"><h3 class="font-semibold text-heading">' + t('reports.cohortTitle') + '</h3><p class="text-sm text-muted">' + t('reports.cohortSubtitle') + '</p></div><div class="overflow-x-auto"><table class="w-full text-sm"><thead>' + cohortHead + '</thead><tbody>' + cohortRows + '</tbody></table></div></div>' +
+        '</div>';
+
+      renderCharts();
+    };
+
+    function renderCharts() {
+      if (typeof ApexCharts === 'undefined') return;
+      charts.forEach((c) => c.destroy());
+      charts = [];
+      const t = UI.t, fmt = UI.fmt;
+      const st = MB.get();
+      const dark = UIState.get().darkMode;
+      const baseText = dark ? '#98a2b3' : '#667085';
+      const grid = dark ? '#1f2937' : '#e4e7ec';
+      const common = { chart: { fontFamily: 'Outfit, sans-serif', toolbar: { show: false }, foreColor: baseText }, grid: { borderColor: grid, strokeDashArray: 3 }, dataLabels: { enabled: false }, tooltip: { theme: dark ? 'dark' : 'light' } };
+      const mrr = Query.mrrSeries(), churn = Query.churnSeries(), newSubs = Query.newSubsSeries(), dist = Query.subscribersByStatus(st.subscribers);
+
+      const add = (id, opts) => { const el = document.getElementById(id); if (el) { const c = new ApexCharts(el, opts); c.render(); charts.push(c); } };
+
+      add('chart-mrr', Object.assign({}, common, { chart: Object.assign({}, common.chart, { type: 'area', height: 280 }), series: [{ name: t('reports.mrr'), data: mrr.map((p) => p.value) }], xaxis: { categories: mrr.map((p) => p.label) }, yaxis: { labels: { formatter: (v) => UI.fmtCompact(v) } }, stroke: { curve: 'smooth', width: 2 }, fill: { type: 'gradient', gradient: { opacityFrom: 0.35, opacityTo: 0 } }, tooltip: Object.assign({}, common.tooltip, { y: { formatter: (v) => fmt(v) } }), colors: ['#465fff'] }));
+      add('chart-churn', Object.assign({}, common, { chart: Object.assign({}, common.chart, { type: 'line', height: 280 }), series: [{ name: t('reports.churnRate'), data: churn.map((p) => p.value) }], xaxis: { categories: churn.map((p) => p.label) }, yaxis: { labels: { formatter: (v) => UI.fmtPercent(v) } }, stroke: { curve: 'smooth', width: 3 }, colors: ['#f04438'], markers: { size: 4 } }));
+      add('chart-newsubs', Object.assign({}, common, { chart: Object.assign({}, common.chart, { type: 'bar', height: 280 }), series: [{ name: t('reports.newSubsTitle'), data: newSubs.map((p) => p.value) }], xaxis: { categories: newSubs.map((p) => p.label) }, plotOptions: { bar: { columnWidth: '50%', borderRadius: 3 } }, colors: ['#12b76a'] }));
+      add('chart-dist', Object.assign({}, common, { chart: Object.assign({}, common.chart, { type: 'donut', height: 280 }), series: dist.map((d) => d.count), labels: dist.map((d) => t('subscribers.statuses.' + d.status)), colors: dist.map((d) => STATUS_COLOR[d.status]), legend: { position: 'bottom' }, plotOptions: { pie: { donut: { size: '64%' } } } }));
+    }
+
+    window.onThemeChange = renderCharts;
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>
